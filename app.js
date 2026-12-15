@@ -244,9 +244,16 @@ function makeSprite(L) {
   return { box, inner, L, rot: L.rot };
 }
 
-const sprites = STEPS.map((byRole) => {
+// Mobile: steps 1–4 illustrations sit a little lower (closer to the text).
+// Step 5's art is taller (fists, headband), so it stays put.
+const ART_DY_MOBILE = [20, 20, 20, 20, 0];
+let artNudge = false; // set by fit() when the mobile layout is active
+const sprites = STEPS.map((byRole, si) => {
   const out = {};
-  for (const role of Object.keys(byRole)) out[role] = makeSprite(byRole[role]);
+  for (const role of Object.keys(byRole)) {
+    out[role] = makeSprite(byRole[role]);
+    out[role].dy = ART_DY_MOBILE[si] || 0;
+  }
   return out;
 });
 // decode every illustration up front so no step waits on image decoding
@@ -284,7 +291,8 @@ function place(sp, g, rot, opacity, warm = false) {
   g = g || L;
   // move/stretch the fixed-size box from its own spot to g (transform-origin 0 0)
   const sx = L.w ? g.w / L.w : 1, sy = L.h ? g.h / L.h : 1;
-  box.style.transform = `translate3d(${g.x - L.x}px, ${g.y - L.y}px, 0) scale(${sx}, ${sy})`;
+  const dy = artNudge ? sp.dy : 0;
+  box.style.transform = `translate3d(${g.x - L.x}px, ${g.y - L.y + dy}px, 0) scale(${sx}, ${sy})`;
   if (rot !== sp.rot) { inner.style.rotate = `${rot}deg`; sp.rot = rot; }
 }
 
@@ -414,6 +422,7 @@ const DOTS_BOTTOM = 788; // mobile dots: top 776 + 12
 
 function fit() {
   const at = page();
+  artNudge = mobile.matches;
   if (mobile.matches) {
     phone.style.setProperty('--fit', 1);
     const vw = phone.clientWidth, vh = phone.clientHeight;
