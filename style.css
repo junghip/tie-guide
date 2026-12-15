@@ -60,6 +60,8 @@ body {
     height: 100dvh;
     transform: none;
   }
+  /* dots sit closer to the text: gap from the longest (3-line) text 73 → ~36 */
+  .phone .dots { top: 765px; }
 }
 /* probe for iOS safe areas (read by app.js) */
 .safe-probe {

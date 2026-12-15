@@ -365,8 +365,10 @@ const scene = document.getElementById('scene');
 const mobile = matchMedia('(max-width: 600px)');
 const probe = document.body.appendChild(document.createElement('div'));
 probe.className = 'safe-probe';
-// part of the 874-tall frame that holds content: title (y≈110) → dots (y=813)
+// frame area used to fit/centre the scene on mobile (title y≈110 → old dots y=813).
+// Kept as-is so moving the dots up (CSS) doesn't re-centre everything else.
 const CONTENT_TOP = 100, CONTENT_BOTTOM = 833;
+const MOBILE_SHIFT = 30; // move the whole scene down (screen px)
 
 function fit() {
   const at = page();
@@ -383,7 +385,7 @@ function fit() {
     const s = Math.min(vw / 402, avail / span);
     scene.style.setProperty('--ss', s);
     scene.style.setProperty('--sx', `${(vw - 402 * s) / 2}px`);
-    scene.style.setProperty('--sy', `${top + (avail - span * s) / 2 - CONTENT_TOP * s}px`);
+    scene.style.setProperty('--sy', `${top + (avail - span * s) / 2 - CONTENT_TOP * s + MOBILE_SHIFT}px`);
   } else {
     phone.style.setProperty('--fit', Math.min(1, innerWidth / 402, innerHeight / 874));
     ['--ss', '--sx', '--sy'].forEach((v) => scene.style.removeProperty(v));
