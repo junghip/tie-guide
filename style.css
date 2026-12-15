@@ -206,8 +206,7 @@ body {
   pointer-events: none;
 }
 .load-art { position: absolute; inset: 0; }
-.load-roll { position: absolute; inset: 0; will-change: transform; }
-.load-art .layer { transform-origin: 50% 0; }
+.load-svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .load-text {
   position: absolute;
   left: 0;

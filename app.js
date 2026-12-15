@@ -359,81 +359,131 @@ function renderText(p) {
   if (end === 1) startLoading(); else stopLoading();
 }
 
-// ---- loading: the tie's long blade rolls up in one motion, then springs back ----
-// Figma 로딩1 (1133:8631) = unrolled, 로딩2 (1165:316) ≈ halfway, 로딩3 (1165:326) = fully rolled.
-// The knot never moves. The stage-1 blade is cut off from the bottom while the
-// stage-3 roll rides on the cut, growing as more tie is wound into it.
-const KNOT = ['6541340f778b5a89.svg', 176, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'];
-const BLADE = ['e6a46b4eb24b63dd.png', 170, 318, 61.86, 227.172, '-1.1% -4.12% -1.1% -4.14%'];
-const ROLL = [ // stage-3 drawing; only its roll part (below ROLL_TOP) is shown
-  ['59df558dd07bea7b.png', 174, 318, 68.264, 101.938, '-2.45% -3.65% -2.45% -3.66%'],
-  ['8988aec4b2cbc3b7.svg', 216, 361, 20.103, 42.74, '-4.59% -12.25% -5.14% -12.25%', 3.6, 0, 17.515, 41.717],
-  ['34253f3f71eabcbe.svg', 222.76, 376.12, 6.787, 15.22, '-12.71% -34.12% -13.44% -34.11%', 3.6, 0, 5.864, 14.877],
-];
-const BLADE_TOP = 318, BLADE_END = 318 + 227.172;   // stage 1 tip
-const ROLL_TOP = 349, ROLL_BOTTOM = 318 + 101.938;  // roll edge incl. stroke → stage-3 bottom
-const ROLL_CX_START = 200.5, ROLL_CX_END = 208.5;    // roll centre: under the tie → stage-3 spot
-const GAP_START = 15.5, GAP_END = 14;               // "Loading" gap in 로딩1 / 로딩3
+// ---- loading: the blade rolls up into a spinning roll, then springs back ----
+// Figma 로딩1 (unrolled) → 로딩3 (rolled). The knot never moves. The blade is the
+// 로딩1 drawing; the roll is drawn live (tie stripes + a spiral end) so it can
+// actually turn while it winds up the tie.
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const TIE = { x: 170, y: 318, w: 61.86, h: 227.172 };       // 로딩1 blade box
+const TIE_PURPLE = '#4a203d', TIE_TEAL = '#47a2a5', INK = '#000';
+const STRIPE_P = 8.25;                                        // stripe period on the tie
+// blade outline (local coords of the 로딩1 vector) → left/right edge at any height
+const BLADE_PATH = 'M 18.77 0 C 14.91 15.01 6.88 54.59 5.56 92.79 C 4.23 130.99 1.3 175.87 0 193.54 C 8.11 204.75 25.34 227.17 29.43 227.17 C 33.51 227.17 52.75 204.75 61.86 193.54 C 59.06 138.94 51.05 23.78 41.44 0 Z';
+const EDGE = (() => {
+  const p = svgEl('path', { d: BLADE_PATH });
+  const tmp = svgEl('svg', { width: 0, height: 0, style: 'position:absolute' }, document.body);
+  tmp.appendChild(p);
+  const len = p.getTotalLength(), rows = [];
+  for (let i = 0; i <= 1200; i++) {
+    const q = p.getPointAtLength((len * i) / 1200), y = Math.round(q.y);
+    const r = rows[y] || (rows[y] = [q.x, q.x]);
+    r[0] = Math.min(r[0], q.x); r[1] = Math.max(r[1], q.x);
+  }
+  tmp.remove();
+  return (y) => rows[Math.max(0, Math.min(rows.length - 1, Math.round(y)))] || [0, TIE.w];
+})();
+const ROLL_END = 34;            // 로딩3: blade meets the roll ~34px under the knot
+const L_MAX = TIE.h - ROLL_END; // length of tie wound up at the end
+const R_CORE = 3, R_MAX = 34;   // roll radius: core → 로딩3 roll (≈68 tall)
+const THICK = ((R_MAX * R_MAX - R_CORE * R_CORE) * Math.PI) / L_MAX; // so the spiral area grows to R_MAX
+const GAP_START = 15.5, GAP_END = 14;
 
 // timeline (ms)
-const LOAD_UP = 1400, LOAD_HOLD = 380, LOAD_BOUNCE = 820, LOAD_REST = 260;
+const LOAD_UP = 1700, LOAD_HOLD = 420, LOAD_DROP = 520, LOAD_SETTLE = 700, LOAD_REST = 250;
 const LOAD_LOOPS = 2;
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');
-const toL = ([file, x, y, w, h, inset, rot = 0, flipY = 0, iw, ih]) => ({ file, x, y, w, h, inset, rot, flipY, iw: iw ?? w, ih: ih ?? h });
-const bladeSp = makeSprite(toL(BLADE), loadArtEl);
-const rollEl = loadArtEl.appendChild(document.createElement('div'));
-rollEl.className = 'load-roll';
-ROLL.forEach((l) => makeSprite(toL(l), rollEl));
-makeSprite(toL(KNOT), loadArtEl);
-loadArtEl.querySelectorAll('img').forEach((img) => img.decode && img.decode().catch(() => {}));
-rollEl.style.transformOrigin = `${ROLL_CX_END}px ${ROLL_TOP}px`;
-rollEl.style.clipPath = `inset(${ROLL_TOP}px -20px -20px -20px)`;
+const svg = svgEl('svg', { viewBox: '0 0 402 874', width: 402, height: 874, class: 'load-svg' }, loadArtEl);
+const defs = svgEl('defs', {}, svg);
+const stripes = svgEl('pattern', { id: 'tieStripes', patternUnits: 'userSpaceOnUse', width: 40, height: STRIPE_P }, defs);
+svgEl('rect', { width: 40, height: STRIPE_P, fill: TIE_PURPLE }, stripes);
+svgEl('rect', { y: 0, width: 40, height: 2.6, fill: TIE_TEAL }, stripes);
+const bladeClip = svgEl('clipPath', { id: 'bladeClip' }, defs);
+const bladeClipRect = svgEl('rect', { x: 0, y: 0, width: 402, height: 874 }, bladeClip);
+// blade (로딩1 drawing, pad insets from Figma)
+const blade = svgEl('g', { 'clip-path': 'url(#bladeClip)' }, svg);
+const bladeImg = svgEl('image', { href: 'assets/e6a46b4eb24b63dd.png', x: TIE.x - 0.0414 * TIE.w, y: TIE.y - 0.011 * TIE.h, width: TIE.w * 1.0826, height: TIE.h * 1.022, preserveAspectRatio: 'none' }, blade);
+// roll
+const roll = svgEl('g', {}, svg);
+const rollBody = svgEl('rect', { fill: 'url(#tieStripes)', stroke: INK, 'stroke-width': 4.6 }, roll);
+const rollFace = svgEl('ellipse', { fill: TIE_PURPLE, stroke: INK, 'stroke-width': 4.2 }, roll);
+const rollSpiral = svgEl('path', { fill: 'none', stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }, roll);
+// knot (로딩1–3: fixed)
+svgEl('image', { href: 'assets/6541340f778b5a89.svg', x: 176 - 0.0535 * 47.146, y: 283 - 0.0643 * 38.888, width: 47.146 * 1.1071, height: 38.888 * 1.1315, preserveAspectRatio: 'none' }, svg);
 
-// p: 0 = unrolled, 1 = fully rolled, < 0 = stretched past full length (bounce)
-function drawLoading(p) {
-  const r = clamp01(p);
-  const s = Math.pow(r, 0.25);                       // roll grows like √(wound length)
-  const top = BLADE_END - r * (BLADE_END - ROLL_TOP); // where the roll sits
-  const stretch = p < 0 ? 1 - p * 0.9 : 1;           // bounce: blade overshoots its length
-  // blade: show only above the roll (a little under its top stroke), stretch on bounce
-  const visible = Math.min(BLADE_END, top + 4 * s) - BLADE_TOP;
-  bladeSp.box.style.clipPath = `inset(-6px -6px ${Math.max(0, 227.172 - visible)}px -6px)`;
-  bladeSp.box.style.transform = `scale(1, ${stretch})`;
-  // roll: grows from nothing at the cut into the stage-3 roll
-  const cx = ROLL_CX_START + r * (ROLL_CX_END - ROLL_CX_START);
-  rollEl.style.transform = `translate3d(${cx - ROLL_CX_END}px, ${top - ROLL_TOP}px, 0) scale(${s})`;
-  rollEl.style.visibility = s > 0.02 ? 'visible' : 'hidden';
-  // text: stays just under whatever is lowest
-  const bottom = r > 0 ? top + s * (ROLL_BOTTOM - ROLL_TOP) : BLADE_TOP + 227.172 * stretch;
-  const gap = GAP_START + r * (GAP_END - GAP_START);
+function spiralPath(cx, cy, rx, ry, turns, angle) {
+  let d = '';
+  const steps = 64;
+  for (let i = 0; i <= steps; i++) {
+    const k = i / steps, a = angle + k * turns * 2 * Math.PI, rr = 0.92 - 0.82 * k;
+    d += (i ? ' L ' : 'M ') + (cx + rx * rr * Math.cos(a)).toFixed(2) + ' ' + (cy + ry * rr * Math.sin(a)).toFixed(2);
+  }
+  return d;
+}
+
+// L: wound length (0 = flat, L_MAX = 로딩3). L < 0 = blade stretched past full length.
+function drawLoading(L) {
+  const wound = Math.max(0, Math.min(L_MAX, L));
+  const stretch = L < 0 ? 1 - L / TIE.h : 1;
+  const r = wound > 0 ? Math.sqrt(R_CORE * R_CORE * Math.min(1, wound / 6) + (wound * THICK) / Math.PI) : 0;
+  const cut = TIE.h - wound;                 // where the blade enters the roll (local y)
+  // the roll is as wide as the widest part already wound into it
+  const [l0, r0] = EDGE(cut);
+  const [lT, rT] = EDGE(Math.min(TIE.h - 4, Math.max(cut, 193.5)));
+  const wl = Math.min(l0, wound > 0 ? lT : l0), wr = Math.max(r0, wound > 0 ? rT : r0);
+  const x1 = TIE.x + wl - 1.5, x2 = TIE.x + wr + 1.5;
+  const top = TIE.y + cut - 2;
+  // blade: hidden under the roll, stretched on the bounce
+  bladeClipRect.setAttribute('height', TIE.y + cut + Math.min(r, 6)); // clip lives in the blade's own (stretched) space
+  blade.setAttribute('transform', `translate(0 ${TIE.y}) scale(1 ${stretch}) translate(0 ${-TIE.y})`);
+  if (r < 0.5) {
+    roll.setAttribute('visibility', 'hidden');
+  } else {
+    roll.setAttribute('visibility', 'visible');
+    const h = 2 * r, faceRx = Math.max(2, r * 0.42);
+    Object.entries({ x: x1, y: top, width: Math.max(1, x2 - x1), height: h, rx: Math.min(r, (x2 - x1) / 2), ry: r })
+      .forEach(([k, v]) => rollBody.setAttribute(k, v));
+    // stripes turn with the roll: the surface slides as the roll climbs
+    stripes.setAttribute('patternTransform', `translate(0 ${(-wound * 0.9) % STRIPE_P})`);
+    const fx = x2 - faceRx * 0.35, fy = top + r;
+    rollFace.setAttribute('cx', fx); rollFace.setAttribute('cy', fy);
+    rollFace.setAttribute('rx', faceRx); rollFace.setAttribute('ry', r);
+    const angle = wound / Math.max(r, 4);    // radians turned so far
+    rollSpiral.setAttribute('d', spiralPath(fx, fy, faceRx, r, Math.max(1, r / 9), angle));
+  }
+  // "Loading" stays just under the lowest point
+  const bottom = r >= 0.5 ? top + 2 * r : TIE.y + TIE.h * stretch;
+  const gap = GAP_START + (wound / L_MAX) * (GAP_END - GAP_START);
   loadTextEl.style.transform = `translate3d(0, ${bottom + gap}px, 0)`;
 }
 drawLoading(0);
 
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const spring = (t) => Math.exp(-4.6 * t) * Math.cos(8.2 * t); // 1 → overshoot below 0 → settles at 0
+const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+const easeInQuad = (t) => t * t;
 
-let loadRaf = 0, loadStart = 0;
+let loadRaf = 0, loadStart = 0, loadPlaying = false;
 function loadFrame(now) {
-  const loopLen = LOAD_UP + LOAD_HOLD + LOAD_BOUNCE + LOAD_REST;
+  const loopLen = LOAD_UP + LOAD_HOLD + LOAD_DROP + LOAD_SETTLE + LOAD_REST;
   const el = now - loadStart;
-  if (el >= loopLen * LOAD_LOOPS) { drawLoading(0); loadRaf = 0; return; } // done: rests unrolled
-  const t = el % loopLen;
-  let p;
-  if (t < LOAD_UP) p = easeInOut(t / LOAD_UP);
-  else if (t < LOAD_UP + LOAD_HOLD) p = 1;
-  else if (t < LOAD_UP + LOAD_HOLD + LOAD_BOUNCE) {
-    const u = ((t - LOAD_UP - LOAD_HOLD) / LOAD_BOUNCE) * 1.5;
-    // once unrolled, the spring only stretches the blade — never re-rolls it
-    p = u < Math.PI / 2 / 8.2 ? spring(u) : Math.min(spring(u), 0);
-  }
-  else p = 0;
-  drawLoading(p);
+  if (el >= loopLen * LOAD_LOOPS) { drawLoading(0); loadRaf = 0; return; }
+  let t = el % loopLen, L;
+  if (t < LOAD_UP) L = L_MAX * easeInOutSine(t / LOAD_UP);                 // wind up
+  else if ((t -= LOAD_UP) < LOAD_HOLD) L = L_MAX;                           // hold
+  else if ((t -= LOAD_HOLD) < LOAD_DROP) L = L_MAX * (1 - easeInQuad(t / LOAD_DROP)); // drops & unrolls
+  else if ((t -= LOAD_DROP) < LOAD_SETTLE) {                                // spring at full length
+    const u = t / LOAD_SETTLE;
+    L = -34 * Math.exp(-4.2 * u) * Math.abs(Math.sin(Math.PI * 3 * u)); // bounces: stretch, settle, smaller stretch
+  } else L = 0;
+  drawLoading(L);
   loadRaf = requestAnimationFrame(loadFrame);
 }
-let loadPlaying = false;
 function startLoading() {
   if (loadPlaying) return;
   loadPlaying = true;
