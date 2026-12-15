@@ -234,3 +234,7 @@ body {
   white-space: nowrap;
   will-change: transform;
 }
+
+/* fade out before moving on to the next page */
+body { transition: opacity 0.25s ease; }
+body.leaving { opacity: 0; }

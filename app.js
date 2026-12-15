@@ -388,6 +388,8 @@ const LOAD_FRAMES = [
   ] },
 ];
 const LOAD_FRAME_MS = 480; // how long each frame is shown
+const LOAD_LOOPS_MOBILE = 2;      // phones: loop the loading twice…
+const NEXT_PAGE = 'wipe/';        // …then go to the glass-wipe page
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');
@@ -411,7 +413,18 @@ function startLoading() {
   if (loadTimer) return;
   loadK = 0;
   showLoadFrame(0);
-  loadTimer = setInterval(() => showLoadFrame((loadK = (loadK + 1) % LOAD_FRAMES.length)), LOAD_FRAME_MS);
+  let shown = 1;
+  loadTimer = setInterval(() => {
+    // phones: after LOAD_LOOPS_MOBILE full loops, open the glass-wipe page
+    if (mobile.matches && shown >= LOAD_FRAMES.length * LOAD_LOOPS_MOBILE) {
+      clearInterval(loadTimer);
+      document.body.classList.add('leaving');
+      setTimeout(() => location.assign(NEXT_PAGE), 260);
+      return;
+    }
+    showLoadFrame((loadK = (loadK + 1) % LOAD_FRAMES.length));
+    shown += 1;
+  }, LOAD_FRAME_MS);
 }
 function stopLoading() {
   if (!loadTimer) return;
@@ -423,7 +436,7 @@ function stopLoading() {
 // ---- page indicator (Figma "Frame 27"): dot 12px, active pill 26px, gap 10px ----
 // The current step's pill fills up while its AUTO_MS run, then the guide moves on.
 const DOT = 12, PILL = 26;
-const AUTO_MS = 5000;
+const AUTO_MS = 3000;
 const dots = SLIDES.map(() => {
   const d = dotsEl.appendChild(document.createElement('span'));
   d.appendChild(document.createElement('i'));
@@ -442,7 +455,7 @@ function renderDots(p) {
   dotsEl.setAttribute('aria-label', `${Math.min(SLIDES.length, settled + 1)} / ${SLIDES.length}`);
 }
 
-// auto-advance: 5s per step (steps 1–5; the loading screen stays)
+// auto-advance: 3s per step (steps 1–5; the loading screen stays)
 function autoTick(now) {
   const p = page();
   const idx = Math.round(p);
