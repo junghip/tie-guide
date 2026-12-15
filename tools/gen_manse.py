@@ -1,6 +1,6 @@
-"""Generate step-5 'manse' (both arms raised) art in the frame's coordinate space.
-Hands/fingers/cuff stripe reuse the step-3 raised-fist paths verbatim; only the
-sleeve outlines are new, drawn with the same stroke as the step-5 body lines."""
+"""Generate step-5 'manse' (both arms raised, fists clenched) in frame coordinates.
+The cuff stripe and wrist placement come from the step-3 raised hand; the sleeves
+and clenched fists are new, drawn with the same stroke as the rest of the art."""
 import math, re, sys
 A = sys.argv[1]  # assets dir
 def path_of(f):
@@ -8,11 +8,20 @@ def path_of(f):
     return re.findall(r'<path[^>]*\sd="([^"]+)"', s)[0]
 
 # step-3 raised fist parts: (file, origin x0, y0) in step-3 frame coords
-PARTS = [('60aa15b7d7f24e4b', 253.713, 211.196, True),   # fist (white fill)
-         ('8a8e5587d8dd761b', 258.367, 221.708, False),  # finger lines
-         ('f5f3864800902c05', 261.968, 235.748, False),
-         ('ceef2ace8b1fe7ec', 272.048, 246.907, False),
-         ('31bf6cfbeeca28b0', 291.899, 303.152, False)]  # cuff stripe
+PARTS = [('31bf6cfbeeca28b0', 291.899, 303.152, False)]  # cuff stripe (step 3)
+
+# Clenched fist, drawn in the same line style. Local coords: wrist centre at
+# (0,0), fingers up. Four knuckles on top, finger splits, thumb wrapped across.
+ST = 'stroke="black" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="round"'
+FIST_OUTLINE = ("M-16 0 C-20 -14 -24 -30 -22 -42 C-21 -52 -14 -56 -8 -54 "
+                "C-4 -60 4 -60 7 -55 C11 -60 19 -59 21 -52 C27 -53 30 -46 28 -38 "
+                "C27 -26 24 -12 18 0")
+FIST = f'''<g transform="translate(305 280) rotate(-22)">
+  <path d="{FIST_OUTLINE} Z" fill="white"/>
+  <path d="{FIST_OUTLINE}" fill="none" {ST}/>
+  <path d="M-8 -54 L-7 -40 M7 -55 L7 -40 M21 -52 L19 -40" fill="none" {ST}/>
+  <path d="M-21 -36 C-10 -41 8 -39 16 -33 C20 -30 18 -25 13 -25 C3 -26 -10 -24 -20 -22" fill="white" {ST}/>
+</g>'''
 HC3 = (286.28, 248.5)                 # fist centre (step 3)
 WRIST3 = [(289.0, 286.0), (321.0, 273.0)]  # sleeve ends at the wrist: head-side, outer-side
 K = 1.035                             # step-5 body scale vs step 3
@@ -39,6 +48,7 @@ def arm(hc, rot, mirror, neck, armpit, bulge, elbow):
     for f, x0, y0, filled in PARTS:
         fillattr = 'fill="white"' if filled else 'fill="none"'
         g.append(f'  <path transform="translate({x0} {y0})" d="{path_of(f)}" {fillattr} stroke="black" stroke-width="3.6" stroke-linecap="square"/>')
+    g.append(FIST)
     g.append('</g>')
     return "\n".join(g)
 
