@@ -9,8 +9,14 @@
     html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
     body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-    /* what's behind the glass (sharp). Swap with ?src=… or any other content. */
+    /* what's behind the glass (sharp): the eye chart. Swap with ?src=… */
     .behind { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+    img.behind {
+      object-fit: contain;
+      box-sizing: border-box;
+      padding: calc(24px + env(safe-area-inset-top)) 16px calc(72px + env(safe-area-inset-bottom));
+      background: #fff;
+    }
 
     /* the fogged glass: blurs whatever is behind it; the mask is punched out where wiped */
     .fog {
@@ -53,7 +59,7 @@
   </style>
 </head>
 <body>
-  <iframe class="behind" id="behind" src="../index.html" tabindex="-1" aria-hidden="true"></iframe>
+  <img class="behind" id="behind" src="eyechart.jpg" alt="" draggable="false" />
   <div class="fog" id="fog" aria-label="흐린 유리 — 문질러서 닦아 보세요"></div>
   <img class="cloth" id="cloth" src="cloth.png" alt="" draggable="false" />
   <p class="hint" id="hint">화면을 문질러 닦아 보세요</p>
@@ -63,11 +69,12 @@
     const src = new URLSearchParams(location.search).get('src');
     if (src) {
       const behind = document.getElementById('behind');
-      if (/\.(png|jpe?g|webp|gif|svg)$/i.test(src)) {
-        const img = document.createElement('img');
-        img.className = 'behind'; img.src = src; img.style.objectFit = 'cover';
-        behind.replaceWith(img);
-      } else behind.src = src;
+      if (/\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(src)) behind.src = src;
+      else { // a web page instead of an image
+        const frame = document.createElement('iframe');
+        frame.className = 'behind'; frame.src = src; frame.tabIndex = -1;
+        behind.replaceWith(frame);
+      }
     }
 
     const fog = document.getElementById('fog');
