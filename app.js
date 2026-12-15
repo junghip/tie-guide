@@ -1,0 +1,410 @@
+// "How to Tie a Tie" — Figma: for 케타 › 2번째 시안 (iPhone 17 - 1…5, 구매페이지)
+//
+// Illustration layer: [file, x, y, w, h, inset, rotateDeg?, flipY?, innerW?, innerH?]
+//   x/y/w/h  — layer box inside the 402×874 frame
+//   inset    — CSS inset of the image inside the box (negative = stroke overflow)
+//   rotate/flipY/inner — for layers Figma rotates/flips inside a centred box
+const EYE = '11.11% 14.82% 25% 14.82%';
+const HAIR = '-1.85% -1.42% -1.97% -1.42%';
+const HEAD = '-0.97% 7.25% -1.56% 10.96%';
+const BROW = '-43.41% -17.6%';
+
+const SLIDES = [
+  {
+    num: 1, ord: '첫번째', name: '넥타이 걸기',
+    desc: '넥타이를 목에 두르고, 넓은 쪽을 좁은 쪽보다 길게 늘어뜨려 주세요.',
+    art: [
+      ['e448e016fefcc553.png', 140.94, 205, 126.72, 97.2, HAIR],
+      ['b13cb6f310fc516e.svg', 183.42, 347.56, 36, 32.4, '-7.84% -7.07% -5.56% -7.06%'],
+      ['82138bb41706804f.svg', 154.62, 343.96, 29.88, 153, '-0.99% -5.84% -0.48% -5.77%'],
+      ['a69dd11773061e18.svg', 176.94, 345.76, 20.16, 30.24, '-3.61% -4.61% -0.72% -8.41%'],
+      ['cc58ce46761aa0fc.svg', 217.26, 345.4, 27.72, 113.04, '-1.36% -6.25% -0.91% -6.09%'],
+      ['dcb3c60f2e15a6f7.svg', 205.38, 346.84, 20.88, 30.24, '-2.77% -4.72% -0.2% -8.08%', 180, 1],
+      ['c8b8c6f08e8a5a04.svg', 104, 352.6, 61.057, 82.08, '-2.87% -3.86% -2.69% -3.61%'],
+      ['25890653ce11b17f.svg', 239.58, 355.48, 57.96, 98.28, '-2.4% -4.06% -2.11% -3.57%', 180, 1],
+      ['aa39bcaf700257db.svg', 118.62, 233.08, 165.24, 115.59, HEAD],
+      ['fd45e8de0fa648a4.svg', 192.06, 326.68, 20.16, 1.44, '-133.59% -9.54%'],
+      ['6562309a78c4a712.svg', 180.54, 282.04, 8.64, 10.08, '0'],
+      ['6562309a78c4a712.svg', 221.58, 284.92, 8.64, 10.08, '0'],
+      ['185536d2b2d195b7.svg', 179.82, 269.8, 13.32, 5.4, BROW],
+      ['58cbf7d8ae7ba614.svg', 217.26, 269.8, 13.32, 5.4, BROW, 180, 1],
+      ['1627889eec0de7f2.svg', 199.26, 297.88, 6.48, 6.48, EYE],
+    ],
+  },
+  {
+    num: 2, ord: '두번째', name: '교차하기',
+    desc: '넓은 쪽을 좁은 쪽 위로 교차시킨 뒤, 좁은 쪽 뒤로 감아 반대편으로 넘겨 주세요.',
+    art: [
+      ['9b8de5b6142e193c.svg', 211.52, 346.56, 98.823, 150.875, '-1.56% -1.82% -1.19% -2.38%'],
+      ['126169b6b0e57f4c.svg', 167.96, 341.88, 48.24, 107.64, '-1.4% -3.36% -1.45% -3.27%'],
+      ['c8b8c6f08e8a5a04.svg', 92, 346.56, 61.057, 82.08, '-2.87% -3.86% -2.69% -3.61%'],
+      ['3165ce763bc3b85a.svg', 143.84, 342.24, 101.457, 132.465, '-0.84% -1.66% -0.99% -1.77%'],
+      ['fc14953e726ff4d3.png', 118.86, 204, 126.72, 97.2, HAIR],
+      ['edddf48174a42a64.svg', 161.34, 346.56, 36, 19.8, '-12.84% -7.07% -4.03% -7.06%'],
+      ['e21026cba84bcf92.svg', 154.86, 344.76, 20.663, 30.24, '-3.61% -3.21% -0.5% -8.21%'],
+      ['49581b721d64935c.svg', 183.3, 345.84, 20.88, 30.24, '-2.77% -3.21% -0.2% -8.08%', 180, 1],
+      ['aa39bcaf700257db.svg', 96.54, 232.08, 165.24, 115.59, HEAD],
+      ['fd45e8de0fa648a4.svg', 169.04, 324.24, 20.16, 1.44, '-133.59% -9.54%'],
+      ['6562309a78c4a712.svg', 158.46, 281.04, 8.64, 10.08, '0'],
+      ['6562309a78c4a712.svg', 199.5, 283.92, 8.64, 10.08, '0'],
+      ['ea1e1ff6e289d808.svg', 157.7, 264.96, 13.386, 13.078, BROW, 43.42, 0, 13.32, 5.4],
+      ['35894ad22e56e746.svg', 194.97, 265.2, 13.731, 12.61, BROW, 140.75, 1, 13.32, 5.4],
+      ['1627889eec0de7f2.svg', 177.18, 296.88, 6.48, 6.48, EYE],
+      ['1492f8d60b270791.svg', 222.32, 422.88, 45.36, 41.111, '-4.32% -3.97% -4.38% -3.97%'],
+      ['921dddb62fed3afe.svg', 266.96, 439.44, 17.248, 36, '-6.22% -10.44% -7% -12.98%'],
+      ['019ed66238aebc54.svg', 251.84, 394.8, 5.04, 28.8, '-7.23% -41.34%'],
+    ],
+  },
+  {
+    num: 3, ord: '세번째', name: '고리 만들기',
+    desc: '넓은 쪽을 목 앞쪽의 고리 아래에서 위로 통과시켜 올려 주세요.',
+    art: [
+      ['c4b027f280ece498.svg', 203.29, 339.45, 90, 21.96, '-10.8% -2.64% -8.08% -2.11%'],
+      ['888ccbc686250ad6.svg', 197.17, 220.69, 87.506, 172.756, '-0.81% -1.79% 0 -0.91%'],
+      ['3468138329e21cd2.svg', 163.33, 353.49, 42.48, 116.871, '0.59% -3.59% -1.27% -3.91%'],
+      ['795c6c5f85ee2a68.svg', 85.21, 440.25, 65.52, 49.32, '-0.96% -1.38% -5.1% -3.8%'],
+      ['b9d889f055a5d05c.svg', 133.45, 402.09, 64.698, 63, '-2.86% -2.78% -2.22% -2.48%'],
+      ['dbf3680357fded60.svg', 177.01, 412.89, 16.2, 0.36, '-510.98% -11.36%'],
+      ['27fbe92aab884658.svg', 183.13, 422.21, 10.098, 1.051, '-267.18% -19.08%', -1.89, 0, 10.08, 0.72],
+      ['1e79b42f44aa7444.svg', 182.41, 432.69, 10.084, 2.087, '-267.18% -19.08%', -7.83, 0, 10.08, 0.72],
+      ['fc14953e726ff4d3.png', 106.09, 221.01, 126.72, 97.2, HAIR],
+      ['edddf48174a42a64.svg', 155.05, 360.69, 36, 19.8, '-12.84% -7.07% -4.03% -7.06%'],
+      ['aa0c8e6226c8bec0.svg', 139.57, 345.57, 62.28, 52.06, '13.08% -1.58% -3.46% -2.43%'],
+      ['e21026cba84bcf92.svg', 148.57, 358.89, 20.663, 30.24, '-3.61% -3.21% -0.5% -8.21%'],
+      ['49581b721d64935c.svg', 177.01, 359.97, 20.88, 30.24, '-2.77% -3.21% -0.2% -8.08%', 180, 1],
+      ['aa39bcaf700257db.svg', 83.77, 249.09, 165.24, 115.59, HEAD],
+      ['2254823ae5207e38.svg', 159.01, 337.55, 20.337, 4.618, '-69.27% -10.67% -28.12% -10.83%', -4.19, 0, 20.16, 3.153],
+      ['8fb0517b75e32661.svg', 145.69, 298.05, 8.64, 10.08, '0'],
+      ['8fb0517b75e32661.svg', 186.73, 300.93, 8.64, 10.08, '0'],
+      ['9efc4d934bd2ced0.svg', 164.41, 313.89, 6.48, 6.48, EYE],
+      ['95bc311be1903457.svg', 249.01, 270.33, 88.956, 156.96, '-0.13% -2.02% -1.57% -2.77%'],
+      ['31bf6cfbeeca28b0.svg', 294.01, 305.61, 24.84, 4.792, '-51.29% -9.9% -37.55% -8.5%'],
+      ['6b58811ef76be325.svg', 246.85, 390.21, 1.8, 87.48, '-2.1% -102.04%'],
+      ['45b32f2b754ff220.svg', 65, 370.77, 74.569, 117.36, '-2.03% -3.2% -1.59% -2.41%'],
+      ['60aa15b7d7f24e4b.svg', 255.51, 213, 61.537, 71.007, '-2.54% -2.25% -2.26% -2.92%'],
+      ['8a8e5587d8dd761b.svg', 260.89, 223.89, 18.36, 11.88, '-18.37% -11.89% -21.23% -13.74%'],
+      ['f5f3864800902c05.svg', 264.49, 237.93, 16.56, 12.96, '-16.84% -13.18% -19.46% -15.23%'],
+      ['ceef2ace8b1fe7ec.svg', 274.57, 249.09, 12.6, 9.36, '-23.32% -17.32% -26.95% -20.02%'],
+      ['b556120ecfce2065.svg', 146.86, 284.28, 13.386, 13.078, BROW, 43.42, 0, 13.32, 5.4],
+      ['35894ad22e56e746.svg', 184.13, 284.51, 13.731, 12.61, BROW, 140.75, 1, 13.32, 5.4],
+    ],
+  },
+  {
+    num: 4, ord: '네번째', name: '매듭 완성하기',
+    desc: '넓은 쪽을 앞쪽에 생긴 고리 안으로 위에서 아래로 통과시킨 뒤, 아래로 당겨 매듭을 조여 주세요.',
+    art: [
+      ['8c86fa6d0ba67cc1.svg', 229.08, 343.16, 108.251, 156.34, '-1.49% -1.66% -1.15% -2.16%'],
+      ['3c3bc8db728b9f25.svg', 178.75, 335.24, 49.966, 114.153, '0.6% -3.05% -1.51% -3.2%'],
+      ['c0c2d4198d49e586.svg', 165.72, 327.32, 59.04, 52.06, '-0.92% -1.66% -3.46% -1.69%'],
+      ['fc14953e726ff4d3.png', 137.28, 197, 126.72, 97.2, HAIR],
+      ['edddf48174a42a64.svg', 180.48, 337.76, 36, 19.8, '-12.84% -7.07% -4.03% -7.06%'],
+      ['e8f059cab84a1c25.svg', 174, 335.96, 20.16, 30.24, '-3.61% -3.59% -0.72% -8.41%'],
+      ['bb29818ae78d83ac.svg', 202.44, 337.04, 20.88, 30.24, '-2.77% -3.21% -0.2% -8.08%', 180, 1],
+      ['aa39bcaf700257db.svg', 114.96, 225.08, 165.24, 115.59, HEAD],
+      ['6562309a78c4a712.svg', 176.88, 274.04, 8.64, 10.08, '0'],
+      ['6562309a78c4a712.svg', 217.92, 276.92, 8.64, 10.08, '0'],
+      ['f59e12aa18a22ede.svg', 175.71, 258.8, 14.219, 11.409, BROW, 30.47, 0, 13.32, 5.4],
+      ['374fcaeec17a570e.svg', 213.12, 258.9, 14.265, 11.194, BROW, 150.92, 1, 13.32, 5.4],
+      ['1627889eec0de7f2.svg', 195.6, 289.88, 6.48, 6.48, EYE],
+      ['a18c22a70f1ab414.svg', 289.56, 453.68, 8.311, 37.08, '-6.85% -21.68% -6.4% -30.57%'],
+      ['97358a1c60068558.svg', 131.52, 441.8, 23.479, 30.403, '-7.91% -26.71% -6.71% -37.75%', 146.13, 1, 6.729, 32.101],
+      ['883b8d4c2e580f07.svg', 271.2, 388.88, 9, 61.92, '-3.34% -22.98% -3.95% -11.08%'],
+      ['3f19f304a974e614.svg', 65, 344.96, 109.356, 156.24, '-1.48% 0 1.29% -1.65%'],
+      ['a92d195c55cf2afe.svg', 159.96, 415.16, 53.28, 43.366, '-4.15% -2.63% -2.33% -2.97%'],
+      ['26e5a2cbf7dbc52f.svg', 192.72, 362.96, 63.986, 141.001, '-1.26% -2.5% -0.64% -1.86%'],
+      ['c3bb78fa3c559607.svg', 212.31, 433.57, 63.742, 58.783, '-2.59% -3.03% -2.71% -3.03%', -4.71, 0, 59.502, 54.079],
+      ['0d90f006899f1e52.svg', 114.96, 415.16, 7.92, 30.96, '-7.07% -27.65%'],
+      ['bafcaf7ca8d4e86a.svg', 190.87, 311.7, 20.367, 7.407, '-69.27% -10.67% -28.12% -10.83%', -12.39, 0, 20.16, 3.153],
+      ['abc85a10109f7870.svg', 211.85, 310.95, 3.037, 2.197, '-227.15% -57.06%', 30, 0, 3.062, 0.769],
+    ],
+  },
+  {
+    num: 5, ord: '다섯번째', name: '내 맘대로',
+    desc: '사실 모든 순서는 중요하지 않아요 그냥 내 맘대로, 내 멋대로 !',
+    art: [
+      ['075eab7932cd679f.png', 115.08, 243.68, 131.098, 100.558, HAIR],
+      ['da160a30fc39c440.svg', 159.03, 391.16, 37.244, 33.519, '-7.84% -7.07% -5.56% -7.06%'],
+      ['29012aa171c311f6.svg', 152.33, 389.3, 20.857, 31.285, '-3.61% -4.61% -0.72% -8.41%'],
+      ['8a56be69c4f690b8.svg', 181.75, 390.42, 21.601, 31.285, '-2.77% -4.72% -0.2% -8.08%', 180, 1],
+      ['eff05996082c9811.svg', 76.87, 392.65, 73.743, 88.64, '-2.7% -3.25% -2.62% -3.14%'],
+      ['225e297d90f5816f.svg', 204.84, 391.53, 72.253, 109.497, '-2.19% -3.31% -1.98% -3.01%', 180, 1],
+      ['6c2a746df7995fbe.svg', 91.99, 272.73, 170.949, 119.583, HEAD],
+      ['1cb49c2d7e9b78cf.svg', 168.49, 359.13, 19.219, 15.642, '-10.46% -3.88% -3.86% -2.52%'],
+      ['e6bd0015c21a7602.svg', 155.31, 310.71, 13.78, 5.587, BROW, 0, 1],
+      ['b8491fe991a7bbf5.svg', 194.04, 310.71, 13.78, 5.587, BROW, 180, 0],
+      ['4d3001fa6bbe7b2e.svg', 193.47, 324.45, 12.971, 10.9, '-24.28% 3.49% -24.35% -19.87%', -175.94, 0, 12.29, 10.056],
+      ['b0c3d36b420d3d99.svg', 155.29, 322.71, 13.363, 11.399, '-24.28% 3.49% -24.35% -19.87%', 6.59, 1, 12.29, 10.056],
+      ['d9609459fa361d79.svg', 175.42, 339.77, 6.704, 6.704, EYE],
+      // headband tie (Group 1133:8589)
+      ['f5b44ddee01df3a2.png', 235.53, 196.75, 88.762, 126.9, '-1.54% -2.37%', -4.98, 0, 78.593, 120.531],
+      ['4fae7c4f8316cf78.png', 115.35, 242.49, 129.691, 47.091, '-4.6% -1.19% -2.41% -1.18%', -4.98, 0, 127.027, 36.198],
+      ['90e2fc37c6e5543a.svg', 232.55, 264.53, 22.651, 25.403, '-7.86% -9.01%', -4.98, 0, 20.671, 23.698],
+      ['a18474fd86467edf.svg', 114.77, 454, 9.69, 50.989, '-1.21% -28.73% -0.23% -27.17%', 3.66, 0, 6.469, 50.68],
+      ['e2a8dc5c4a5dc34d.svg', 237.39, 466.58, 3.352, 38.361, '-0.42% -55.34%'],
+    ],
+  },
+];
+
+const px = (n) => `${n}px`;
+
+
+// ---------------------------------------------------------------------------
+// Morph roles — which body part each layer is, in the same order as `art`.
+// Layers sharing a role in neighbouring steps glide from one pose to the next;
+// the rest dissolve in/out in place.
+// ---------------------------------------------------------------------------
+const ROLES = [
+  ['hair', 'collar', 'tieA', 'collarL', 'tieB', 'collarR', 'bodyL', 'bodyR', 'head', 'mouth',
+    'eyeL', 'eyeR', 'browL', 'browR', 'nose'],
+  ['bodyR', 'tieB', 'bodyL', 'tieA', 'hair', 'collar', 'collarL', 'collarR', 'head', 'mouth',
+    'eyeL', 'eyeR', 'browL', 'browR', 'nose', 'hand2', 'cuffR', 'handLine'],
+  ['tieC', 'tieA', 'tieB', 'cuffL', 'hand', 'f1', 'f2', 'f3', 'hair', 'collar', 'knot', 'collarL',
+    'collarR', 'head', 'mouth', 'eyeL', 'eyeR', 'nose', 'bodyR', 'cuffR', 'bodyLine', 'bodyL',
+    'hand2', 'g1', 'g2', 'g3', 'browL', 'browR'],
+  ['bodyR', 'tieB', 'knot', 'hair', 'collar', 'collarL', 'collarR', 'head', 'eyeL', 'eyeR', 'browL',
+    'browR', 'nose', 'cuffR', 'cuffL', 'bodyLine', 'bodyL', 'hand', 'tieA', 'hand2', 'armLine',
+    'mouth', 'mouth2'],
+  ['hair', 'collar', 'collarL', 'collarR', 'bodyL', 'bodyR', 'head', 'mouth', 'browL', 'browR',
+    'eyeR', 'eyeL', 'nose', 'band1', 'band2', 'band3', 'bodyLine', 'bodyLine2'],
+];
+
+// Paint order: body behind, head and face on top (keeps overlaps like the Figma frames)
+const Z = ['bodyLine', 'bodyLine2', 'bodyL', 'bodyR', 'armLine', 'cuffL', 'cuffR', 'tieB', 'tieA',
+  'tieC', 'collar', 'collarL', 'collarR', 'knot', 'hand', 'f1', 'f2', 'f3', 'hand2', 'handLine',
+  'g1', 'g2', 'g3', 'hair', 'head', 'eyeL', 'eyeR', 'browL', 'browR', 'nose', 'mouth', 'mouth2',
+  'band2', 'band1', 'band3'];
+
+const STEPS = SLIDES.map((s, i) => {
+  if (ROLES[i].length !== s.art.length) console.warn(`role count mismatch on step ${i + 1}`);
+  const byRole = {};
+  s.art.forEach(([file, x, y, w, h, inset, rot = 0, flipY = 0, iw, ih], k) => {
+    byRole[ROLES[i][k]] = { file, x, y, w, h, inset, rot, flipY, iw: iw ?? w, ih: ih ?? h };
+  });
+  return byRole;
+});
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ease = (t) => t * t * (3 - 2 * t); // smoothstep
+// shared crossfade window for all line changes, centred on the midpoint (0.35 → 0.65)
+const SWAP = (raw) => ease(clamp01((raw - 0.35) / 0.3));
+
+// ---- DOM ----
+const phone = document.getElementById('phone');
+const track = document.getElementById('track');
+const artEl = document.getElementById('art');
+const textEl = document.getElementById('texts');
+const numEl = document.getElementById('nums');
+const titleEl = document.getElementById('title');
+const loadingEl = document.getElementById('loading');
+const dotsEl = document.getElementById('dots');
+const W = 402;
+const PAGES = SLIDES.length + 1; // + loading screen
+
+// one sprite per (step, role)
+function makeSprite(L) {
+  const box = document.createElement('div');
+  box.className = 'layer rot';
+  const inner = document.createElement('div');
+  inner.className = 'inner';
+  const pad = document.createElement('div');
+  pad.className = 'pad';
+  pad.style.inset = L.inset;
+  const img = document.createElement('img');
+  img.src = `assets/${L.file}`;
+  img.alt = '';
+  img.draggable = false;
+  pad.append(img);
+  inner.append(pad);
+  box.append(inner);
+  artEl.append(box);
+  return { box, inner, L };
+}
+
+const sprites = STEPS.map((byRole) => {
+  const out = {};
+  for (const role of Object.keys(byRole)) out[role] = makeSprite(byRole[role]);
+  return out;
+});
+// apply paint order
+Z.forEach((role, z) => sprites.forEach((s) => s[role] && (s[role].box.style.zIndex = z)));
+
+function place(sp, g, rot, opacity) {
+  const { box, inner, L } = sp;
+  box.style.opacity = opacity;
+  box.style.visibility = opacity > 0.001 ? 'visible' : 'hidden';
+  if (opacity <= 0.001) return;
+  Object.assign(box.style, { left: px(g.x), top: px(g.y), width: px(g.w), height: px(g.h) });
+  inner.style.width = px(L.iw * (g.w / L.w));
+  inner.style.height = px(L.ih * (g.h / L.h));
+  inner.style.rotate = `${rot}deg`;
+  inner.style.scale = L.flipY ? '1 -1' : '1 1';
+}
+
+const geo = (L) => ({ x: L.x, y: L.y, w: L.w, h: L.h });
+const mixGeo = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t) });
+
+function renderArt(p) {
+  const i = Math.min(Math.floor(p), SLIDES.length - 1);
+  const raw = p - i;
+  const t = ease(clamp01(raw));
+  const A = STEPS[i];
+  const B = STEPS[i + 1]; // undefined past the last step → everything fades out
+  const fadeAll = !B ? 1 - ease(clamp01(raw)) : 1;
+
+  sprites.forEach((set, si) => {
+    for (const role in set) {
+      const sp = set[role];
+      if (si !== i && si !== i + 1) { place(sp, null, 0, 0); continue; }
+      const a = A[role], b = B && B[role];
+      const mine = si === i ? a : b;
+      if (!mine) { place(sp, null, 0, 0); continue; }
+
+      // geometry: glide toward the matching part in the other pose
+      const g = a && b ? mixGeo(a, b, t) : geo(mine);
+      // rotation: interpolate only when both share orientation and the turn is small
+      let rot = mine.rot;
+      if (a && b && a.flipY === b.flipY && Math.abs(a.rot - b.rot) <= 90) rot = lerp(a.rot, b.rot, t);
+
+      // Every drawing change (swapped parts AND parts that only exist on one side)
+      // happens in the SAME short window around the midpoint — where the step
+      // number/text switches — so no line shows up earlier or later than the rest.
+      let o;
+      if (a && b && a.file === b.file && a.inset === b.inset) {
+        o = si === i ? (t < 1 ? 1 : 0) : (t < 1 ? 0 : 1); // same drawing: one sprite carries it
+      } else {
+        o = si === i ? 1 - SWAP(raw) : SWAP(raw);
+      }
+      place(sp, g, rot, o * fadeAll);
+    }
+  });
+}
+
+// ---- text ----
+const textBlocks = SLIDES.map((s) => {
+  const el = document.createElement('div');
+  el.className = 'step-text';
+  el.innerHTML = `
+    <div class="step-label"><small>${s.ord}</small><strong>${s.name}</strong></div>
+    <p class="desc">${s.desc}</p>`;
+  textEl.append(el);
+  const num = document.createElement('span');
+  num.textContent = s.num;
+  numEl.append(num);
+  return { el, num };
+});
+
+function renderText(p) {
+  // step text/number switch instantly at the halfway point — no fade
+  const active = Math.min(SLIDES.length - 1, Math.round(p));
+  textBlocks.forEach(({ el, num }, i) => {
+    const on = i === active ? '1' : '0';
+    el.style.opacity = on;
+    num.style.opacity = on;
+  });
+  const end = ease(clamp01(p - (SLIDES.length - 1))); // 0 → 1 on the way to loading
+  document.getElementById('step').style.opacity = 1 - end;
+  titleEl.style.opacity = 1 - end;
+  loadingEl.style.opacity = end;
+  loadingEl.style.transform = `translate3d(0, ${(1 - end) * 16}px, 0)`;
+}
+
+// ---- page indicator (Figma "Frame 27"): dot 12px, active pill 26px, gap 10px ----
+const DOT = 12, PILL = 26;
+const OFF = [217, 217, 217], ON = [26, 26, 26]; // #D9D9D9 → #1A1A1A
+const dots = SLIDES.map(() => dotsEl.appendChild(document.createElement('span')));
+
+function renderDots(p) {
+  dots.forEach((d, i) => {
+    const t = Math.max(0, 1 - Math.abs(p - i));
+    d.style.width = `${DOT + (PILL - DOT) * t}px`;
+    d.style.background = `rgb(${OFF.map((o, k) => Math.round(o + (ON[k] - o) * t))})`;
+  });
+  dotsEl.style.opacity = clamp01(SLIDES.length - p);
+  dotsEl.setAttribute('aria-label', `${Math.min(SLIDES.length, Math.round(p) + 1)} / ${SLIDES.length}`);
+}
+
+// ---- scroll input: an invisible snapping strip drives one continuous progress value ----
+for (let i = 0; i < PAGES; i++) track.appendChild(document.createElement('div')).className = 'page';
+
+const page = () => track.scrollLeft / W;
+let frame = 0;
+function render() {
+  frame = 0;
+  const p = Math.max(0, Math.min(PAGES - 1, page()));
+  renderArt(p);
+  renderText(p);
+  renderDots(p);
+}
+render();
+
+function go(i) {
+  const target = Math.max(0, Math.min(PAGES - 1, i));
+  track.scrollTo({ left: target * W, behavior: 'smooth' });
+}
+
+let settleTimer;
+const HAS_SCROLLEND = 'onscrollend' in window;
+track.addEventListener('scroll', () => {
+  if (!frame) frame = requestAnimationFrame(render);
+  if (HAS_SCROLLEND) return;
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(settle, 250);
+}, { passive: true });
+// Safety net if a scroll ever rests between steps; never runs while the snap is animating
+function settle() {
+  if (drag) return;
+  const p = page();
+  if (Math.abs(p - Math.round(p)) > 0.01) go(Math.round(p));
+}
+track.addEventListener('scrollend', settle);
+
+function fit() {
+  phone.style.setProperty('--fit', Math.min(1, innerWidth / 402, innerHeight / 874));
+}
+addEventListener('resize', fit);
+fit();
+
+// vertical mouse wheel → one step per gesture (trackpad horizontal scroll is native)
+let wheelLock = false;
+track.addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  if (wheelLock || Math.abs(e.deltaY) < 4) return;
+  wheelLock = true;
+  go(Math.round(page()) + (e.deltaY > 0 ? 1 : -1));
+  setTimeout(() => (wheelLock = false), 600);
+}, { passive: false });
+
+// mouse drag (touch uses native scrolling)
+let drag = null;
+track.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  drag = { x: e.clientX, left: track.scrollLeft, moved: 0 };
+  track.setPointerCapture(e.pointerId);
+  track.classList.add('dragging');
+});
+track.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const scale = parseFloat(phone.style.getPropertyValue('--fit')) || 1;
+  drag.moved = (e.clientX - drag.x) / scale;
+  track.scrollLeft = drag.left - drag.moved;
+});
+const endDrag = (e) => {
+  if (!drag) return;
+  track.classList.remove('dragging');
+  const from = Math.round(drag.left / W);
+  if (Math.abs(drag.moved) > 50) go(from + (drag.moved < 0 ? 1 : -1));
+  else if (Math.abs(drag.moved) < 6) {
+    const r = track.getBoundingClientRect();
+    go(from + (e.clientX - r.left > r.width / 2 ? 1 : -1));
+  } else go(from);
+  drag = null;
+};
+track.addEventListener('pointerup', endDrag);
+track.addEventListener('pointercancel', endDrag);
+
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') go(Math.round(page()) + 1);
+  if (e.key === 'ArrowLeft') go(Math.round(page()) - 1);
+});

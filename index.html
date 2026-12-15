@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>How to Tie a Tie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600&family=Poppins:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="stage">
+    <div class="phone" id="phone" tabindex="0">
+      <!-- one continuous scene; scroll progress drives every element -->
+      <h1 class="title" id="title">How to Tie a Tie</h1>
+      <div class="art" id="art" aria-hidden="true"></div>
+      <div class="step" id="step">
+        <div class="step-num" id="nums"></div>
+        <div class="texts" id="texts" aria-live="polite"></div>
+      </div>
+      <p class="loading" id="loading">신박한 로딩</p>
+      <div class="dots" id="dots" role="status"></div>
+      <!-- invisible snapping scroller that captures swipe / trackpad / wheel -->
+      <div class="track" id="track"></div>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
