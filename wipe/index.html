@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Wipe the glass</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+    /* what's behind the glass (sharp). Swap with ?src=… or any other content. */
+    .behind { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+
+    /* the fogged glass: blurs whatever is behind it; the mask is punched out where wiped */
+    .fog {
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+      cursor: none;
+      -webkit-backdrop-filter: blur(14px) saturate(1.05);
+      backdrop-filter: blur(14px) saturate(1.05);
+      background: rgba(255, 255, 255, 0.22);
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+    }
+
+    /* the cloth follows the finger like a cursor */
+    .cloth {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 132px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
+      will-change: transform;
+    }
+    .cloth.show { opacity: 1; }
+
+    .hint {
+      position: fixed;
+      left: 0; right: 0;
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      text-align: center;
+      font: 500 15px/1.4 'Poppins', 'Gothic A1', system-ui, sans-serif;
+      color: rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+    .hint.gone { opacity: 0; }
+  </style>
+</head>
+<body>
+  <iframe class="behind" id="behind" src="../index.html" tabindex="-1" aria-hidden="true"></iframe>
+  <div class="fog" id="fog" aria-label="흐린 유리 — 문질러서 닦아 보세요"></div>
+  <img class="cloth" id="cloth" src="cloth.png" alt="" draggable="false" />
+  <p class="hint" id="hint">화면을 문질러 닦아 보세요</p>
+
+  <script>
+    // ?src=… lets you put any page or image behind the glass
+    const src = new URLSearchParams(location.search).get('src');
+    if (src) {
+      const behind = document.getElementById('behind');
+      if (/\.(png|jpe?g|webp|gif|svg)$/i.test(src)) {
+        const img = document.createElement('img');
+        img.className = 'behind'; img.src = src; img.style.objectFit = 'cover';
+        behind.replaceWith(img);
+      } else behind.src = src;
+    }
+
+    const fog = document.getElementById('fog');
+    const cloth = document.getElementById('cloth');
+    const hint = document.getElementById('hint');
+
+    // ---- mask: opaque = fogged, transparent = wiped. Kept at half resolution. ----
+    const MASK_SCALE = 0.5;
+    const mask = document.createElement('canvas');
+    const mctx = mask.getContext('2d');
+    function resetFog() {
+      mask.width = Math.ceil(innerWidth * MASK_SCALE);
+      mask.height = Math.ceil(innerHeight * MASK_SCALE);
+      mctx.globalCompositeOperation = 'source-over';
+      mctx.fillStyle = '#000';
+      mctx.fillRect(0, 0, mask.width, mask.height);
+      dirty = true;
+    }
+
+    // ---- brush: the cloth's footprint, soft-edged so the wipe looks like fabric on glass ----
+    const CLOTH_W = 132, CLOTH_H = 132 * 510 / 631;
+    const BRUSH_W = CLOTH_W * 0.82 * MASK_SCALE, BRUSH_H = CLOTH_H * 0.78 * MASK_SCALE;
+    const brush = document.createElement('canvas');
+    const pad = 10;
+    brush.width = BRUSH_W + pad * 2; brush.height = BRUSH_H + pad * 2;
+    const bctx = brush.getContext('2d');
+    bctx.filter = 'blur(4px)';
+    bctx.fillStyle = '#000';
+    bctx.beginPath();
+    bctx.roundRect(pad, pad, BRUSH_W, BRUSH_H, 10);
+    bctx.fill();
+
+    function stamp(x, y, angle) {
+      mctx.save();
+      mctx.globalCompositeOperation = 'destination-out';
+      mctx.globalAlpha = 0.55;                 // a pass clears most of it; rub again to fully clear
+      mctx.translate(x * MASK_SCALE, y * MASK_SCALE);
+      mctx.rotate(angle);
+      mctx.drawImage(brush, -brush.width / 2, -brush.height / 2);
+      mctx.restore();
+      dirty = true;
+    }
+
+    let dirty = true;
+    function flush() {
+      if (dirty) {
+        const url = `url(${mask.toDataURL()})`;
+        fog.style.webkitMaskImage = url;
+        fog.style.maskImage = url;
+        dirty = false;
+      }
+      requestAnimationFrame(flush);
+    }
+
+    // ---- pointer: cloth follows, tilts with the swipe; pressing wipes ----
+    let down = false, last = null, angle = 0, shown = false;
+    function moveCloth(x, y, pressed) {
+      const k = pressed ? 0.94 : 1;
+      cloth.style.transform = `translate(${x - CLOTH_W / 2}px, ${y - CLOTH_H / 2}px) rotate(${angle}rad) scale(${k})`;
+    }
+    function onMove(e) {
+      const x = e.clientX, y = e.clientY;
+      if (last) {
+        const dx = x - last.x;
+        // tilt a little in the direction of travel, ease back when still
+        angle += (Math.max(-0.35, Math.min(0.35, dx * 0.02)) - angle) * 0.25;
+        if (down) {
+          const dist = Math.hypot(x - last.x, y - last.y);
+          const steps = Math.max(1, Math.ceil(dist / 6));
+          for (let i = 1; i <= steps; i++) {
+            const t = i / steps;
+            stamp(last.x + (x - last.x) * t, last.y + (y - last.y) * t, angle);
+          }
+        }
+      }
+      last = { x, y };
+      moveCloth(x, y, down);
+      if (!shown) { cloth.classList.add('show'); shown = true; }
+    }
+    fog.addEventListener('pointerdown', (e) => {
+      down = true; last = { x: e.clientX, y: e.clientY };
+      fog.setPointerCapture(e.pointerId);
+      stamp(e.clientX, e.clientY, angle);
+      moveCloth(e.clientX, e.clientY, true);
+      cloth.classList.add('show'); shown = true;
+      hint.classList.add('gone');
+    });
+    fog.addEventListener('pointermove', onMove);
+    const up = (e) => {
+      down = false;
+      moveCloth(e.clientX, e.clientY, false);
+      // on touch the cloth goes away with the finger
+      if (e.pointerType !== 'mouse') { cloth.classList.remove('show'); shown = false; last = null; }
+    };
+    fog.addEventListener('pointerup', up);
+    fog.addEventListener('pointercancel', up);
+    fog.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { cloth.classList.remove('show'); shown = false; } });
+
+    // fog the glass again: double-tap / double-click, or the R key
+    fog.addEventListener('dblclick', () => { resetFog(); hint.classList.remove('gone'); });
+    addEventListener('keydown', (e) => { if (e.key === 'r' || e.key === 'R') { resetFog(); hint.classList.remove('gone'); } });
+    addEventListener('resize', resetFog);
+
+    resetFog();
+    requestAnimationFrame(flush);
+  </script>
+</body>
+</html>
