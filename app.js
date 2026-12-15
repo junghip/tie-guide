@@ -359,7 +359,7 @@ function renderText(p) {
   if (end === 1) startLoading(); else stopLoading();
 }
 
-// ---- loading: Figma 로딩1 → 로딩2 → 로딩3, repeated ----
+// ---- loading: Figma 로딩1 → 로딩2 → 로딩3 → 로딩4, repeated ----
 // Each frame is shown as drawn (no in-betweens). The knot is identical in all three.
 // "Loading" sits where each frame has it (16px-ish under the tie).
 const KNOT = ['6541340f778b5a89.svg', 176, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'];
@@ -374,7 +374,13 @@ const LOAD_FRAMES = [
     ['70ab6921cc1e9a6b.svg', 223, 478.166, 4.685, 10.504, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.048, 10.27],
     KNOT,
   ] },
-  { textY: 433.94, art: [ // 로딩3 (1165:326)
+  { textY: 478.88, art: [ // 로딩3 (1175:352)
+    ['efc9aa055241c173.png', 165, 318, 75.911, 144.875, '-1.73% -3.28% -1.73% -3.29%'],
+    ['95ca77b90eeffacd.svg', 217.474, 413.953, 16.022, 34.061, '-5.36% -14.33% -6.01% -14.33%', 3.6, 0, 13.96, 33.249],
+    ['70ab6921cc1e9a6b.svg', 223, 428.166, 4.685, 10.504, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.048, 10.27],
+    KNOT,
+  ] },
+  { textY: 433.94, art: [ // 로딩4 (1165:326)
     ['59df558dd07bea7b.png', 174, 318, 68.264, 101.938, '-2.45% -3.65% -2.45% -3.66%'],
     ['8988aec4b2cbc3b7.svg', 216, 360.96, 20.103, 42.74, '-4.59% -12.25% -5.14% -12.25%', 3.6, 0, 17.515, 41.717],
     ['34253f3f71eabcbe.svg', 222.76, 376.12, 6.787, 15.22, '-12.71% -34.12% -13.44% -34.11%', 3.6, 0, 5.864, 14.877],
@@ -385,8 +391,6 @@ const LOAD_FRAME_MS = 480; // how long each frame is shown
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');
-// "Loading" → one span per letter for the hop
-loadTextEl.innerHTML = [...loadTextEl.textContent].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
 const loadFrames = LOAD_FRAMES.map((fr) => {
   const el = loadArtEl.appendChild(document.createElement('div'));
   el.className = 'load-frame';
@@ -407,14 +411,12 @@ function startLoading() {
   if (loadTimer) return;
   loadK = 0;
   showLoadFrame(0);
-  loadTextEl.classList.add('hop');
   loadTimer = setInterval(() => showLoadFrame((loadK = (loadK + 1) % LOAD_FRAMES.length)), LOAD_FRAME_MS);
 }
 function stopLoading() {
   if (!loadTimer) return;
   clearInterval(loadTimer);
   loadTimer = null;
-  loadTextEl.classList.remove('hop');
   showLoadFrame(0);
 }
 

@@ -219,13 +219,7 @@ body {
 .load-art { position: absolute; inset: 0; }
 .load-frame { position: absolute; inset: 0; visibility: hidden; }
 .load-frame.on { visibility: visible; }
-/* "Loading": each letter hops a little, one after another */
-.load-text span { display: inline-block; }
-.load-text.hop span { animation: hop 1.2s ease-in-out calc(var(--i) * 0.09s) infinite; }
-@keyframes hop {
-  0%, 40%, 100% { transform: translateY(0); }
-  20% { transform: translateY(-5px); }
-}
+
 .load-text {
   position: absolute;
   left: 0;
