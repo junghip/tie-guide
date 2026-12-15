@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600&family=Poppins:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=202612151700" />
+  <link rel="stylesheet" href="style.css?v=202612151749" />
 </head>
 <body>
   <main class="stage">
@@ -21,13 +21,17 @@
         <div class="step-num" id="nums"></div>
         <div class="texts" id="texts" aria-live="polite"></div>
       </div>
-      <p class="loading" id="loading">신박한 로딩</p>
+      <!-- loading: tie rolls up in 3 stages (Figma 로딩1~3), "Loading" follows 16px below -->
+      <div class="loading" id="loading" aria-label="Loading">
+        <div class="load-art" id="loadArt"></div>
+        <p class="load-text" id="loadText">Loading</p>
+      </div>
       <div class="dots" id="dots" role="status"></div>
       </div>
       <!-- invisible snapping scroller that captures swipe / trackpad / wheel -->
       <div class="track" id="track"></div>
     </div>
   </main>
-  <script src="app.js?v=202612151700"></script>
+  <script src="app.js?v=202612151749"></script>
 </body>
 </html>

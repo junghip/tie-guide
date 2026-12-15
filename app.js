@@ -219,7 +219,7 @@ let W = 402;
 const PAGES = SLIDES.length + 1; // + loading screen
 
 // one sprite per (step, role)
-function makeSprite(L) {
+function makeSprite(L, parent = artEl) {
   const box = document.createElement('div');
   box.className = 'layer rot';
   // Fixed size, set once: motion is done with transforms only, so the browser
@@ -240,7 +240,7 @@ function makeSprite(L) {
   pad.append(img);
   inner.append(pad);
   box.append(inner);
-  artEl.append(box);
+  parent.append(box);
   return { box, inner, L, rot: L.rot };
 }
 
@@ -356,7 +356,69 @@ function renderText(p) {
   document.getElementById('step').style.opacity = 1 - end;
   titleEl.style.opacity = 1 - end;
   loadingEl.style.opacity = end;
-  loadingEl.style.transform = `translate3d(0, ${(1 - end) * 16}px, 0)`;
+  if (end === 1) startLoading(); else stopLoading();
+}
+
+// ---- loading: the tie rolls up in 3 stages; "Loading" stays 16px under it ----
+// Figma 로딩1 (1133:8631), 로딩2 (1165:316), 로딩3 (1165:326). Layer: same format as SLIDES.art
+const KNOT = ['6541340f778b5a89.svg', 176.5, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'];
+const LOAD_STAGES = [
+  { textY: 560.67, art: [
+    ['e6a46b4eb24b63dd.png', 170, 317.5, 61.86, 227.172, '-1.1% -4.12% -1.1% -4.14%'],
+    ['6541340f778b5a89.svg', 176, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'],
+  ] },
+  { textY: 528.88, art: [
+    ['fa22249ab5f44aa9.png', 162, 317.5, 78.738, 195.382, '-1.28% -3.17% -1.28% -3.18%'],
+    ['95ca77b90eeffacd.svg', 217.474, 463.953, 16.022, 34.061, '-5.36% -14.33% -6.01% -14.33%', 3.6, 0, 13.96, 33.249],
+    ['70ab6921cc1e9a6b.svg', 223, 478.166, 4.685, 10.504, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.048, 10.27],
+    KNOT,
+  ] },
+  { textY: 431.42, art: [
+    ['60f4240d21a57a41.png', 152.4, 316.1, 86.617, 99.319, '-2.52% -2.88% -2.52% -2.89%'],
+    ['e310f614c3795e49.svg', 213.701, 363, 17.624, 37.467, '-5.36% -14.33% -6.01% -14.33%', 3.6, 0, 15.356, 36.574],
+    ['eb96d7cb68e845d4.svg', 221.39, 378.6, 5.154, 11.554, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.453, 11.297],
+    KNOT,
+  ] },
+];
+const LOAD_STEP_MS = 520; // time each stage is shown
+const LOAD_LOOPS = 2;     // play 1→2→3 twice, then hold on stage 3
+
+const loadArtEl = document.getElementById('loadArt');
+const loadTextEl = document.getElementById('loadText');
+const loadStages = LOAD_STAGES.map((st) => {
+  const el = loadArtEl.appendChild(document.createElement('div'));
+  el.className = 'load-stage';
+  st.art.forEach(([file, x, y, w, h, inset, rot = 0, flipY = 0, iw, ih]) =>
+    makeSprite({ file, x, y, w, h, inset, rot, flipY, iw: iw ?? w, ih: ih ?? h }, el));
+  return el;
+});
+loadArtEl.querySelectorAll('img').forEach((img) => img.decode && img.decode().catch(() => {}));
+
+function showLoadStage(k, animateText = true) {
+  loadStages.forEach((el, i) => el.classList.toggle('on', i === k));
+  loadTextEl.style.transition = animateText ? '' : 'none';
+  loadTextEl.style.transform = `translate3d(0, ${LOAD_STAGES[k].textY}px, 0)`;
+}
+showLoadStage(0, false);
+
+let loadTimer = null;
+function startLoading() {
+  if (loadTimer) return;
+  let n = 0; // frames played
+  showLoadStage(0, false);
+  loadTimer = setInterval(() => {
+    n += 1;
+    const total = LOAD_STAGES.length * LOAD_LOOPS;
+    if (n >= total) { clearInterval(loadTimer); loadTimer = 'done'; return; }
+    const k = n % LOAD_STAGES.length;
+    showLoadStage(k, k !== 0); // back to stage 1: jump, don't slide the text down
+  }, LOAD_STEP_MS);
+}
+function stopLoading() {
+  if (!loadTimer) return;
+  if (loadTimer !== 'done') clearInterval(loadTimer);
+  loadTimer = null;
+  showLoadStage(0, false);
 }
 
 // ---- page indicator (Figma "Frame 27"): dot 12px, active pill 26px, gap 10px ----
