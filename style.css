@@ -60,8 +60,8 @@ body {
     height: 100dvh;
     transform: none;
   }
-  /* dots sit closer to the text: gap from the longest (3-line) text 73 → ~36 */
-  .phone .dots { top: 765px; }
+  /* dots ~34px below the longest description (step 4, 4 lines → bottom 777) */
+  .phone .dots { top: 811px; }
 }
 /* probe for iOS safe areas (read by app.js) */
 .safe-probe {
@@ -163,15 +163,15 @@ body {
   line-height: 1.6;
   font-weight: 600;
 }
-.step-label small { display: block; font-size: 14px; }
-.step-label strong { display: block; font-size: 18px; font-weight: 600; white-space: nowrap; }
+.step-label small { display: block; font-size: 16px; }
+.step-label strong { display: block; font-size: 20px; font-weight: 600; white-space: nowrap; }
 
 .desc {
   position: absolute;
   left: 67px;
-  top: 642px;
+  top: 649px; /* label (579) + 16·1.6 + 20·1.6 + 12 gap */
   width: 267px;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.6;
   text-align: justify;
   word-break: keep-all;

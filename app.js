@@ -399,7 +399,7 @@ probe.className = 'safe-probe';
 // Kept as-is so moving the dots up (CSS) doesn't re-centre everything else.
 const CONTENT_TOP = 100, CONTENT_BOTTOM = 833;
 const MOBILE_SHIFT = 60; // move the whole scene down (screen px), limited so the dots stay clear of the bottom bar
-const DOTS_BOTTOM = 777; // mobile dots: top 765 + 12
+const DOTS_BOTTOM = 823; // mobile dots: top 811 + 12
 
 function fit() {
   const at = page();
@@ -443,6 +443,12 @@ track.addEventListener('wheel', (e) => {
   setTimeout(() => (wheelLock = false), 600);
 }, { passive: false });
 
+// tap/click on the left half of the screen → previous step, right half → next
+function tapDir(clientX) {
+  const r = track.getBoundingClientRect();
+  return clientX - r.left < r.width / 2 ? -1 : 1;
+}
+
 // mouse drag (touch uses native scrolling)
 let drag = null;
 track.addEventListener('pointerdown', (e) => {
@@ -462,14 +468,14 @@ const endDrag = (e) => {
   track.classList.remove('dragging');
   const from = Math.round(drag.left / W);
   if (Math.abs(drag.moved) > 50) go(from + (drag.moved < 0 ? 1 : -1));
-  else if (Math.abs(drag.moved) < 6) go(from + 1); // click anywhere → next
+  else if (Math.abs(drag.moved) < 6) go(from + tapDir(e.clientX)); // click: left half back, right half next
   else go(from);
   drag = null;
 };
 track.addEventListener('pointerup', endDrag);
 track.addEventListener('pointercancel', endDrag);
 
-// touch: a tap anywhere goes to the next step (a swipe turns into native scroll
+// touch: a tap goes back (left half) or forward (right half) (a swipe turns into native scroll
 // and fires pointercancel instead, so it never counts as a tap)
 let tap = null;
 track.addEventListener('pointerdown', (e) => {
@@ -479,7 +485,7 @@ track.addEventListener('pointerdown', (e) => {
 track.addEventListener('pointerup', (e) => {
   if (!tap || e.pointerType === 'mouse') return;
   const still = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10;
-  if (still && performance.now() - tap.t < 400) go(Math.round(page()) + 1);
+  if (still && performance.now() - tap.t < 400) go(Math.round(page()) + tapDir(e.clientX));
   tap = null;
 });
 track.addEventListener('pointercancel', () => (tap = null));
