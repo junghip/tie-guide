@@ -24,8 +24,8 @@
       inset: 0;
       touch-action: none;
       cursor: none;
-      -webkit-backdrop-filter: blur(14px) saturate(1.05);
-      backdrop-filter: blur(14px) saturate(1.05);
+      -webkit-backdrop-filter: blur(30px) saturate(1.05);
+      backdrop-filter: blur(30px) saturate(1.05);
       background: rgba(255, 255, 255, 0.22);
       -webkit-mask-size: 100% 100%;
       mask-size: 100% 100%;
@@ -101,7 +101,7 @@
     const pad = 10;
     brush.width = BRUSH_W + pad * 2; brush.height = BRUSH_H + pad * 2;
     const bctx = brush.getContext('2d');
-    bctx.filter = 'blur(4px)';
+    bctx.filter = 'blur(1.5px)'; // nearly crisp edge: the cleared path follows the cloth exactly
     bctx.fillStyle = '#000';
     bctx.beginPath();
     bctx.roundRect(pad, pad, BRUSH_W, BRUSH_H, 10);
@@ -110,7 +110,7 @@
     function stamp(x, y, angle) {
       mctx.save();
       mctx.globalCompositeOperation = 'destination-out';
-      mctx.globalAlpha = 0.55;                 // a pass clears most of it; rub again to fully clear
+      mctx.globalAlpha = 1;                    // wherever the cloth passes is fully clear
       mctx.translate(x * MASK_SCALE, y * MASK_SCALE);
       mctx.rotate(angle);
       mctx.drawImage(brush, -brush.width / 2, -brush.height / 2);
@@ -143,7 +143,7 @@
         angle += (Math.max(-0.35, Math.min(0.35, dx * 0.02)) - angle) * 0.25;
         if (down) {
           const dist = Math.hypot(x - last.x, y - last.y);
-          const steps = Math.max(1, Math.ceil(dist / 6));
+          const steps = Math.max(1, Math.ceil(dist / 4));
           for (let i = 1; i <= steps; i++) {
             const t = i / steps;
             stamp(last.x + (x - last.x) * t, last.y + (y - last.y) * t, angle);
