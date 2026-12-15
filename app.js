@@ -223,8 +223,14 @@ const PAGES = SLIDES.length + 1; // + loading screen
 function makeSprite(L) {
   const box = document.createElement('div');
   box.className = 'layer rot';
+  // Fixed size, set once: motion is done with transforms only, so the browser
+  // rasterises each drawing a single time and never redraws it mid-motion.
+  Object.assign(box.style, { left: px(L.x), top: px(L.y), width: px(L.w), height: px(L.h) });
   const inner = document.createElement('div');
   inner.className = 'inner';
+  Object.assign(inner.style, { width: px(L.iw), height: px(L.ih) });
+  inner.style.scale = L.flipY ? '1 -1' : '1 1';
+  inner.style.rotate = `${L.rot}deg`;
   const pad = document.createElement('div');
   pad.className = 'pad';
   pad.style.inset = L.inset;
@@ -236,7 +242,7 @@ function makeSprite(L) {
   inner.append(pad);
   box.append(inner);
   artEl.append(box);
-  return { box, inner, L };
+  return { box, inner, L, rot: L.rot };
 }
 
 const sprites = STEPS.map((byRole) => {
@@ -275,13 +281,12 @@ function place(sp, g, rot, opacity, warm = false) {
     return;
   }
   box.style.visibility = 'visible';
-  box.style.opacity = Math.max(opacity, WARM);
-  g = g || { x: L.x, y: L.y, w: L.w, h: L.h };
-  Object.assign(box.style, { left: px(g.x), top: px(g.y), width: px(g.w), height: px(g.h) });
-  inner.style.width = px(L.iw * (g.w / L.w));
-  inner.style.height = px(L.ih * (g.h / L.h));
-  inner.style.rotate = `${rot}deg`;
-  inner.style.scale = L.flipY ? '1 -1' : '1 1';
+  box.style.opacity = opacity >= 1 ? 1 : Math.max(opacity, WARM);
+  g = g || L;
+  // move/stretch the fixed-size box from its own spot to g (transform-origin 0 0)
+  const sx = L.w ? g.w / L.w : 1, sy = L.h ? g.h / L.h : 1;
+  box.style.transform = `translate3d(${g.x - L.x}px, ${g.y - L.y}px, 0) scale(${sx}, ${sy})`;
+  if (rot !== sp.rot) { inner.style.rotate = `${rot}deg`; sp.rot = rot; }
 }
 
 const geo = (L) => ({ x: L.x, y: L.y, w: L.w, h: L.h });
@@ -314,11 +319,7 @@ function renderArt(p) {
       // happens in the SAME short window around the midpoint — where the step
       // number/text switches — so no line shows up earlier or later than the rest.
       let o;
-      if (a && b && a.file === b.file && a.inset === b.inset) {
-        o = si === i ? (t < 1 ? 1 : 0) : (t < 1 ? 0 : 1); // same drawing: one sprite carries it
-      } else {
-        o = si === i ? 1 - SWAP(raw) : SWAP(raw);
-      }
+      o = si === i ? 1 - SWAP(raw) : SWAP(raw); // every part switches in the same frame
       place(sp, g, rot, o * fadeAll, warm);
     }
   });

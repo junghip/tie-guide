@@ -109,7 +109,7 @@ body {
 
 /* Illustration layers keep the exact Figma placement */
 .art { position: absolute; inset: 0; pointer-events: none; }
-.layer { position: absolute; will-change: left, top, width, height, opacity; }
+.layer { position: absolute; transform-origin: 0 0; will-change: transform, opacity; backface-visibility: hidden; }
 .layer.rot { display: flex; align-items: center; justify-content: center; }
 .layer .inner { position: relative; flex: none; }
 /* .pad carries Figma's (often negative) inset so strokes aren't clipped */
