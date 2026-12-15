@@ -192,11 +192,22 @@ body {
   pointer-events: none;
 }
 .dots span {
+  position: relative;
   display: block;
   width: 12px;
   height: 12px;
   border-radius: 6px;
   background: #d9d9d9;
+  overflow: hidden;
+}
+/* progress fill of the current step (scaleX 0 → 1 over 5s) */
+.dots span i {
+  position: absolute;
+  inset: 0;
+  background: #1a1a1a;
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 
 .loading {
@@ -206,7 +217,15 @@ body {
   pointer-events: none;
 }
 .load-art { position: absolute; inset: 0; }
-.load-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.load-frame { position: absolute; inset: 0; visibility: hidden; }
+.load-frame.on { visibility: visible; }
+/* "Loading": each letter hops a little, one after another */
+.load-text span { display: inline-block; }
+.load-text.hop span { animation: hop 1.2s ease-in-out calc(var(--i) * 0.09s) infinite; }
+@keyframes hop {
+  0%, 40%, 100% { transform: translateY(0); }
+  20% { transform: translateY(-5px); }
+}
 .load-text {
   position: absolute;
   left: 0;

@@ -359,158 +359,101 @@ function renderText(p) {
   if (end === 1) startLoading(); else stopLoading();
 }
 
-// ---- loading: the blade rolls up into a spinning roll, then springs back ----
-// Figma 로딩1 (unrolled) → 로딩3 (rolled). The knot never moves. The blade is the
-// 로딩1 drawing; the roll is drawn live (tie stripes + a spiral end) so it can
-// actually turn while it winds up the tie.
-const SVGNS = 'http://www.w3.org/2000/svg';
-const svgEl = (tag, attrs = {}, parent) => {
-  const n = document.createElementNS(SVGNS, tag);
-  for (const k in attrs) n.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(n);
-  return n;
-};
-const TIE = { x: 170, y: 318, w: 61.86, h: 227.172 };       // 로딩1 blade box
-const TIE_PURPLE = '#4a203d', TIE_TEAL = '#47a2a5', INK = '#000';
-const STRIPE_P = 8.25;                                        // stripe period on the tie
-// blade outline (local coords of the 로딩1 vector) → left/right edge at any height
-const BLADE_PATH = 'M 18.77 0 C 14.91 15.01 6.88 54.59 5.56 92.79 C 4.23 130.99 1.3 175.87 0 193.54 C 8.11 204.75 25.34 227.17 29.43 227.17 C 33.51 227.17 52.75 204.75 61.86 193.54 C 59.06 138.94 51.05 23.78 41.44 0 Z';
-const EDGE = (() => {
-  const p = svgEl('path', { d: BLADE_PATH });
-  const tmp = svgEl('svg', { width: 0, height: 0, style: 'position:absolute' }, document.body);
-  tmp.appendChild(p);
-  const len = p.getTotalLength(), rows = [];
-  for (let i = 0; i <= 1200; i++) {
-    const q = p.getPointAtLength((len * i) / 1200), y = Math.round(q.y);
-    const r = rows[y] || (rows[y] = [q.x, q.x]);
-    r[0] = Math.min(r[0], q.x); r[1] = Math.max(r[1], q.x);
-  }
-  tmp.remove();
-  return (y) => rows[Math.max(0, Math.min(rows.length - 1, Math.round(y)))] || [0, TIE.w];
-})();
-const ROLL_END = 34;            // 로딩3: blade meets the roll ~34px under the knot
-const L_MAX = TIE.h - ROLL_END; // length of tie wound up at the end
-const R_CORE = 3, R_MAX = 34;   // roll radius: core → 로딩3 roll (≈68 tall)
-const THICK = ((R_MAX * R_MAX - R_CORE * R_CORE) * Math.PI) / L_MAX; // so the spiral area grows to R_MAX
-const GAP_START = 15.5, GAP_END = 14;
-
-// timeline (ms)
-const LOAD_UP = 1700, LOAD_HOLD = 420, LOAD_DROP = 520, LOAD_SETTLE = 700, LOAD_REST = 250;
-const LOAD_LOOPS = 2;
+// ---- loading: Figma 로딩1 → 로딩2 → 로딩3, repeated ----
+// Each frame is shown as drawn (no in-betweens). The knot is identical in all three.
+// "Loading" sits where each frame has it (16px-ish under the tie).
+const KNOT = ['6541340f778b5a89.svg', 176, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'];
+const LOAD_FRAMES = [
+  { textY: 560.67, art: [ // 로딩1 (1133:8631)
+    ['e6a46b4eb24b63dd.png', 170, 318, 61.86, 227.172, '-1.1% -4.12% -1.1% -4.14%'],
+    KNOT,
+  ] },
+  { textY: 528.88, art: [ // 로딩2 (1165:316)
+    ['8ef6fbb548b2767f.png', 162, 318, 78.738, 195.382, '-1.28% -3.17% -1.28% -3.18%'],
+    ['95ca77b90eeffacd.svg', 217.474, 463.953, 16.022, 34.061, '-5.36% -14.33% -6.01% -14.33%', 3.6, 0, 13.96, 33.249],
+    ['70ab6921cc1e9a6b.svg', 223, 478.166, 4.685, 10.504, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.048, 10.27],
+    KNOT,
+  ] },
+  { textY: 433.94, art: [ // 로딩3 (1165:326)
+    ['59df558dd07bea7b.png', 174, 318, 68.264, 101.938, '-2.45% -3.65% -2.45% -3.66%'],
+    ['8988aec4b2cbc3b7.svg', 216, 360.96, 20.103, 42.74, '-4.59% -12.25% -5.14% -12.25%', 3.6, 0, 17.515, 41.717],
+    ['34253f3f71eabcbe.svg', 222.76, 376.12, 6.787, 15.22, '-12.71% -34.12% -13.44% -34.11%', 3.6, 0, 5.864, 14.877],
+    KNOT,
+  ] },
+];
+const LOAD_FRAME_MS = 480; // how long each frame is shown
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');
-const svg = svgEl('svg', { viewBox: '0 0 402 874', width: 402, height: 874, class: 'load-svg' }, loadArtEl);
-const defs = svgEl('defs', {}, svg);
-const stripes = svgEl('pattern', { id: 'tieStripes', patternUnits: 'userSpaceOnUse', width: 40, height: STRIPE_P }, defs);
-svgEl('rect', { width: 40, height: STRIPE_P, fill: TIE_PURPLE }, stripes);
-svgEl('rect', { y: 0, width: 40, height: 2.6, fill: TIE_TEAL }, stripes);
-const bladeClip = svgEl('clipPath', { id: 'bladeClip' }, defs);
-const bladeClipRect = svgEl('rect', { x: 0, y: 0, width: 402, height: 874 }, bladeClip);
-// blade (로딩1 drawing, pad insets from Figma)
-const blade = svgEl('g', { 'clip-path': 'url(#bladeClip)' }, svg);
-const bladeImg = svgEl('image', { href: 'assets/e6a46b4eb24b63dd.png', x: TIE.x - 0.0414 * TIE.w, y: TIE.y - 0.011 * TIE.h, width: TIE.w * 1.0826, height: TIE.h * 1.022, preserveAspectRatio: 'none' }, blade);
-// roll
-const roll = svgEl('g', {}, svg);
-const rollBody = svgEl('rect', { fill: 'url(#tieStripes)', stroke: INK, 'stroke-width': 4.6 }, roll);
-const rollFace = svgEl('ellipse', { fill: TIE_PURPLE, stroke: INK, 'stroke-width': 4.2 }, roll);
-const rollSpiral = svgEl('path', { fill: 'none', stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }, roll);
-// knot (로딩1–3: fixed)
-svgEl('image', { href: 'assets/6541340f778b5a89.svg', x: 176 - 0.0535 * 47.146, y: 283 - 0.0643 * 38.888, width: 47.146 * 1.1071, height: 38.888 * 1.1315, preserveAspectRatio: 'none' }, svg);
+// "Loading" → one span per letter for the hop
+loadTextEl.innerHTML = [...loadTextEl.textContent].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
+const loadFrames = LOAD_FRAMES.map((fr) => {
+  const el = loadArtEl.appendChild(document.createElement('div'));
+  el.className = 'load-frame';
+  fr.art.forEach(([file, x, y, w, h, inset, rot = 0, flipY = 0, iw, ih]) =>
+    makeSprite({ file, x, y, w, h, inset, rot, flipY, iw: iw ?? w, ih: ih ?? h }, el));
+  return el;
+});
+loadArtEl.querySelectorAll('img').forEach((img) => img.decode && img.decode().catch(() => {}));
 
-function spiralPath(cx, cy, rx, ry, turns, angle) {
-  let d = '';
-  const steps = 64;
-  for (let i = 0; i <= steps; i++) {
-    const k = i / steps, a = angle + k * turns * 2 * Math.PI, rr = 0.92 - 0.82 * k;
-    d += (i ? ' L ' : 'M ') + (cx + rx * rr * Math.cos(a)).toFixed(2) + ' ' + (cy + ry * rr * Math.sin(a)).toFixed(2);
-  }
-  return d;
+function showLoadFrame(k) {
+  loadFrames.forEach((el, i) => el.classList.toggle('on', i === k));
+  loadTextEl.style.transform = `translate3d(0, ${LOAD_FRAMES[k].textY}px, 0)`;
 }
+showLoadFrame(0);
 
-// L: wound length (0 = flat, L_MAX = 로딩3). L < 0 = blade stretched past full length.
-function drawLoading(L) {
-  const wound = Math.max(0, Math.min(L_MAX, L));
-  const stretch = L < 0 ? 1 - L / TIE.h : 1;
-  const r = wound > 0 ? Math.sqrt(R_CORE * R_CORE * Math.min(1, wound / 6) + (wound * THICK) / Math.PI) : 0;
-  const cut = TIE.h - wound;                 // where the blade enters the roll (local y)
-  // the roll is as wide as the widest part already wound into it
-  const [l0, r0] = EDGE(cut);
-  const [lT, rT] = EDGE(Math.min(TIE.h - 4, Math.max(cut, 193.5)));
-  const wl = Math.min(l0, wound > 0 ? lT : l0), wr = Math.max(r0, wound > 0 ? rT : r0);
-  const x1 = TIE.x + wl - 1.5, x2 = TIE.x + wr + 1.5;
-  const top = TIE.y + cut - 2;
-  // blade: hidden under the roll, stretched on the bounce
-  bladeClipRect.setAttribute('height', TIE.y + cut + Math.min(r, 6)); // clip lives in the blade's own (stretched) space
-  blade.setAttribute('transform', `translate(0 ${TIE.y}) scale(1 ${stretch}) translate(0 ${-TIE.y})`);
-  if (r < 0.5) {
-    roll.setAttribute('visibility', 'hidden');
-  } else {
-    roll.setAttribute('visibility', 'visible');
-    const h = 2 * r, faceRx = Math.max(2, r * 0.42);
-    Object.entries({ x: x1, y: top, width: Math.max(1, x2 - x1), height: h, rx: Math.min(r, (x2 - x1) / 2), ry: r })
-      .forEach(([k, v]) => rollBody.setAttribute(k, v));
-    // stripes turn with the roll: the surface slides as the roll climbs
-    stripes.setAttribute('patternTransform', `translate(0 ${(-wound * 0.9) % STRIPE_P})`);
-    const fx = x2 - faceRx * 0.35, fy = top + r;
-    rollFace.setAttribute('cx', fx); rollFace.setAttribute('cy', fy);
-    rollFace.setAttribute('rx', faceRx); rollFace.setAttribute('ry', r);
-    const angle = wound / Math.max(r, 4);    // radians turned so far
-    rollSpiral.setAttribute('d', spiralPath(fx, fy, faceRx, r, Math.max(1, r / 9), angle));
-  }
-  // "Loading" stays just under the lowest point
-  const bottom = r >= 0.5 ? top + 2 * r : TIE.y + TIE.h * stretch;
-  const gap = GAP_START + (wound / L_MAX) * (GAP_END - GAP_START);
-  loadTextEl.style.transform = `translate3d(0, ${bottom + gap}px, 0)`;
-}
-drawLoading(0);
-
-const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
-const easeInQuad = (t) => t * t;
-
-let loadRaf = 0, loadStart = 0, loadPlaying = false;
-function loadFrame(now) {
-  const loopLen = LOAD_UP + LOAD_HOLD + LOAD_DROP + LOAD_SETTLE + LOAD_REST;
-  const el = now - loadStart;
-  if (el >= loopLen * LOAD_LOOPS) { drawLoading(0); loadRaf = 0; return; }
-  let t = el % loopLen, L;
-  if (t < LOAD_UP) L = L_MAX * easeInOutSine(t / LOAD_UP);                 // wind up
-  else if ((t -= LOAD_UP) < LOAD_HOLD) L = L_MAX;                           // hold
-  else if ((t -= LOAD_HOLD) < LOAD_DROP) L = L_MAX * (1 - easeInQuad(t / LOAD_DROP)); // drops & unrolls
-  else if ((t -= LOAD_DROP) < LOAD_SETTLE) {                                // spring at full length
-    const u = t / LOAD_SETTLE;
-    L = -34 * Math.exp(-4.2 * u) * Math.abs(Math.sin(Math.PI * 3 * u)); // bounces: stretch, settle, smaller stretch
-  } else L = 0;
-  drawLoading(L);
-  loadRaf = requestAnimationFrame(loadFrame);
-}
+let loadTimer = null, loadK = 0;
 function startLoading() {
-  if (loadPlaying) return;
-  loadPlaying = true;
-  loadStart = performance.now();
-  loadRaf = requestAnimationFrame(loadFrame);
+  if (loadTimer) return;
+  loadK = 0;
+  showLoadFrame(0);
+  loadTextEl.classList.add('hop');
+  loadTimer = setInterval(() => showLoadFrame((loadK = (loadK + 1) % LOAD_FRAMES.length)), LOAD_FRAME_MS);
 }
 function stopLoading() {
-  if (!loadPlaying) return;
-  loadPlaying = false;
-  cancelAnimationFrame(loadRaf);
-  drawLoading(0);
+  if (!loadTimer) return;
+  clearInterval(loadTimer);
+  loadTimer = null;
+  loadTextEl.classList.remove('hop');
+  showLoadFrame(0);
 }
 
 // ---- page indicator (Figma "Frame 27"): dot 12px, active pill 26px, gap 10px ----
+// The current step's pill fills up while its AUTO_MS run, then the guide moves on.
 const DOT = 12, PILL = 26;
-const OFF = [217, 217, 217], ON = [26, 26, 26]; // #D9D9D9 → #1A1A1A
-const dots = SLIDES.map(() => dotsEl.appendChild(document.createElement('span')));
+const AUTO_MS = 5000;
+const dots = SLIDES.map(() => {
+  const d = dotsEl.appendChild(document.createElement('span'));
+  d.appendChild(document.createElement('i'));
+  return d;
+});
+let autoIdx = -1, autoStart = 0, autoFill = 0;
 
 function renderDots(p) {
+  const settled = Math.round(p);
   dots.forEach((d, i) => {
     const t = Math.max(0, 1 - Math.abs(p - i));
     d.style.width = `${DOT + (PILL - DOT) * t}px`;
-    d.style.background = `rgb(${OFF.map((o, k) => Math.round(o + (ON[k] - o) * t))})`;
+    d.firstChild.style.transform = `scaleX(${i === settled ? autoFill : 0})`;
   });
   dotsEl.style.opacity = clamp01(SLIDES.length - p);
-  dotsEl.setAttribute('aria-label', `${Math.min(SLIDES.length, Math.round(p) + 1)} / ${SLIDES.length}`);
+  dotsEl.setAttribute('aria-label', `${Math.min(SLIDES.length, settled + 1)} / ${SLIDES.length}`);
 }
+
+// auto-advance: 5s per step (steps 1–5; the loading screen stays)
+function autoTick(now) {
+  const p = page();
+  const idx = Math.round(p);
+  const still = Math.abs(p - idx) < 0.01 && !drag;
+  if (!still || idx !== autoIdx) { autoIdx = still ? idx : -1; autoStart = now; autoFill = 0; }
+  else if (idx < SLIDES.length) {
+    autoFill = Math.min(1, (now - autoStart) / AUTO_MS);
+    if (autoFill >= 1) { autoIdx = -1; go(idx + 1); }
+  }
+  renderDots(p);
+  requestAnimationFrame(autoTick);
+}
+document.addEventListener('visibilitychange', () => { autoStart = performance.now() - autoFill * AUTO_MS; });
 
 // ---- scroll input: an invisible snapping strip drives one continuous progress value ----
 for (let i = 0; i < PAGES; i++) track.appendChild(document.createElement('div')).className = 'page';
@@ -652,3 +595,5 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') go(Math.round(page()) + 1);
   if (e.key === 'ArrowLeft') go(Math.round(page()) - 1);
 });
+
+requestAnimationFrame(autoTick);
