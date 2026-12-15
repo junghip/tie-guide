@@ -60,8 +60,10 @@ body {
     height: 100dvh;
     transform: none;
   }
-  /* dots ~34px below the longest description (step 4, 4 lines → bottom 777) */
-  .phone .dots { top: 811px; }
+  /* dots ~34px below the longest description (step 4: 777 - 35 shift = 742) */
+  .phone .dots { top: 776px; }
+  /* half the gap between the drawing and the step text (~70 → ~35) */
+  .phone .step { transform: translateY(-35px); }
 }
 /* probe for iOS safe areas (read by app.js) */
 .safe-probe {

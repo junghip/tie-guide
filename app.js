@@ -199,7 +199,6 @@ const STEPS = SLIDES.map((s, i) => {
   return byRole;
 });
 
-const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const ease = (t) => t * t * (3 - 2 * t); // smoothstep
 // Drawings swap in one clean cut at the midpoint — no crossfade, so two poses are
@@ -290,12 +289,10 @@ function place(sp, g, rot, opacity, warm = false) {
 }
 
 const geo = (L) => ({ x: L.x, y: L.y, w: L.w, h: L.h });
-const mixGeo = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t) });
 
 function renderArt(p) {
   const i = Math.min(Math.floor(p), SLIDES.length - 1);
   const raw = p - i;
-  const t = ease(clamp01(raw));
   const A = STEPS[i];
   const B = STEPS[i + 1]; // undefined past the last step → everything fades out
   const fadeAll = !B ? 1 - SWAP(raw) : 1; // into the loading screen: same clean cut
@@ -310,10 +307,10 @@ function renderArt(p) {
       if (!mine) { place(sp, null, 0, 0, warm); continue; }
 
       // geometry: glide toward the matching part in the other pose
-      const g = a && b ? mixGeo(a, b, t) : geo(mine);
+      // no in-between poses: every drawing stays exactly where Figma has it
+      const g = geo(mine);
       // rotation: interpolate only when both share orientation and the turn is small
-      let rot = mine.rot;
-      if (a && b && a.flipY === b.flipY && Math.abs(a.rot - b.rot) <= 90) rot = lerp(a.rot, b.rot, t);
+      const rot = mine.rot;
 
       // Every drawing change (swapped parts AND parts that only exist on one side)
       // happens in the SAME short window around the midpoint — where the step
@@ -412,8 +409,8 @@ probe.className = 'safe-probe';
 // frame area used to fit/centre the scene on mobile (title y≈110 → old dots y=813).
 // Kept as-is so moving the dots up (CSS) doesn't re-centre everything else.
 const CONTENT_TOP = 100, CONTENT_BOTTOM = 833;
-const MOBILE_SHIFT = 60; // move the whole scene down (screen px), limited so the dots stay clear of the bottom bar
-const DOTS_BOTTOM = 823; // mobile dots: top 811 + 12
+const MOBILE_SHIFT = 90; // move the whole scene down (screen px), limited so the dots stay clear of the bottom bar
+const DOTS_BOTTOM = 788; // mobile dots: top 776 + 12
 
 function fit() {
   const at = page();
