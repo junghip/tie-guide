@@ -359,66 +359,92 @@ function renderText(p) {
   if (end === 1) startLoading(); else stopLoading();
 }
 
-// ---- loading: the tie rolls up in 3 stages; "Loading" stays 16px under it ----
-// Figma 로딩1 (1133:8631), 로딩2 (1165:316), 로딩3 (1165:326). Layer: same format as SLIDES.art
-const KNOT = ['6541340f778b5a89.svg', 176.5, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'];
-const LOAD_STAGES = [
-  { textY: 560.67, art: [
-    ['e6a46b4eb24b63dd.png', 170, 317.5, 61.86, 227.172, '-1.1% -4.12% -1.1% -4.14%'],
-    ['6541340f778b5a89.svg', 176, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'],
-  ] },
-  { textY: 528.88, art: [
-    ['fa22249ab5f44aa9.png', 162, 317.5, 78.738, 195.382, '-1.28% -3.17% -1.28% -3.18%'],
-    ['95ca77b90eeffacd.svg', 217.474, 463.953, 16.022, 34.061, '-5.36% -14.33% -6.01% -14.33%', 3.6, 0, 13.96, 33.249],
-    ['70ab6921cc1e9a6b.svg', 223, 478.166, 4.685, 10.504, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.048, 10.27],
-    KNOT,
-  ] },
-  { textY: 431.42, art: [
-    ['60f4240d21a57a41.png', 152.4, 316.1, 86.617, 99.319, '-2.52% -2.88% -2.52% -2.89%'],
-    ['e310f614c3795e49.svg', 213.701, 363, 17.624, 37.467, '-5.36% -14.33% -6.01% -14.33%', 3.6, 0, 15.356, 36.574],
-    ['eb96d7cb68e845d4.svg', 221.39, 378.6, 5.154, 11.554, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.453, 11.297],
-    KNOT,
-  ] },
+// ---- loading: the tie's long blade rolls up in one motion, then springs back ----
+// Figma 로딩1 (1133:8631) = unrolled, 로딩2 (1165:316) ≈ halfway, 로딩3 (1165:326) = fully rolled.
+// The knot never moves. The stage-1 blade is cut off from the bottom while the
+// stage-3 roll rides on the cut, growing as more tie is wound into it.
+const KNOT = ['6541340f778b5a89.svg', 176, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'];
+const BLADE = ['e6a46b4eb24b63dd.png', 170, 318, 61.86, 227.172, '-1.1% -4.12% -1.1% -4.14%'];
+const ROLL = [ // stage-3 drawing; only its roll part (below ROLL_TOP) is shown
+  ['59df558dd07bea7b.png', 174, 318, 68.264, 101.938, '-2.45% -3.65% -2.45% -3.66%'],
+  ['8988aec4b2cbc3b7.svg', 216, 361, 20.103, 42.74, '-4.59% -12.25% -5.14% -12.25%', 3.6, 0, 17.515, 41.717],
+  ['34253f3f71eabcbe.svg', 222.76, 376.12, 6.787, 15.22, '-12.71% -34.12% -13.44% -34.11%', 3.6, 0, 5.864, 14.877],
 ];
-const LOAD_STEP_MS = 520; // time each stage is shown
-const LOAD_LOOPS = 2;     // play 1→2→3 twice, then hold on stage 3
+const BLADE_TOP = 318, BLADE_END = 318 + 227.172;   // stage 1 tip
+const ROLL_TOP = 349, ROLL_BOTTOM = 318 + 101.938;  // roll edge incl. stroke → stage-3 bottom
+const ROLL_CX_START = 200.5, ROLL_CX_END = 208.5;    // roll centre: under the tie → stage-3 spot
+const GAP_START = 15.5, GAP_END = 14;               // "Loading" gap in 로딩1 / 로딩3
+
+// timeline (ms)
+const LOAD_UP = 1400, LOAD_HOLD = 380, LOAD_BOUNCE = 820, LOAD_REST = 260;
+const LOAD_LOOPS = 2;
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');
-const loadStages = LOAD_STAGES.map((st) => {
-  const el = loadArtEl.appendChild(document.createElement('div'));
-  el.className = 'load-stage';
-  st.art.forEach(([file, x, y, w, h, inset, rot = 0, flipY = 0, iw, ih]) =>
-    makeSprite({ file, x, y, w, h, inset, rot, flipY, iw: iw ?? w, ih: ih ?? h }, el));
-  return el;
-});
+const toL = ([file, x, y, w, h, inset, rot = 0, flipY = 0, iw, ih]) => ({ file, x, y, w, h, inset, rot, flipY, iw: iw ?? w, ih: ih ?? h });
+const bladeSp = makeSprite(toL(BLADE), loadArtEl);
+const rollEl = loadArtEl.appendChild(document.createElement('div'));
+rollEl.className = 'load-roll';
+ROLL.forEach((l) => makeSprite(toL(l), rollEl));
+makeSprite(toL(KNOT), loadArtEl);
 loadArtEl.querySelectorAll('img').forEach((img) => img.decode && img.decode().catch(() => {}));
+rollEl.style.transformOrigin = `${ROLL_CX_END}px ${ROLL_TOP}px`;
+rollEl.style.clipPath = `inset(${ROLL_TOP}px -20px -20px -20px)`;
 
-function showLoadStage(k, animateText = true) {
-  loadStages.forEach((el, i) => el.classList.toggle('on', i === k));
-  loadTextEl.style.transition = animateText ? '' : 'none';
-  loadTextEl.style.transform = `translate3d(0, ${LOAD_STAGES[k].textY}px, 0)`;
+// p: 0 = unrolled, 1 = fully rolled, < 0 = stretched past full length (bounce)
+function drawLoading(p) {
+  const r = clamp01(p);
+  const s = Math.pow(r, 0.25);                       // roll grows like √(wound length)
+  const top = BLADE_END - r * (BLADE_END - ROLL_TOP); // where the roll sits
+  const stretch = p < 0 ? 1 - p * 0.9 : 1;           // bounce: blade overshoots its length
+  // blade: show only above the roll (a little under its top stroke), stretch on bounce
+  const visible = Math.min(BLADE_END, top + 4 * s) - BLADE_TOP;
+  bladeSp.box.style.clipPath = `inset(-6px -6px ${Math.max(0, 227.172 - visible)}px -6px)`;
+  bladeSp.box.style.transform = `scale(1, ${stretch})`;
+  // roll: grows from nothing at the cut into the stage-3 roll
+  const cx = ROLL_CX_START + r * (ROLL_CX_END - ROLL_CX_START);
+  rollEl.style.transform = `translate3d(${cx - ROLL_CX_END}px, ${top - ROLL_TOP}px, 0) scale(${s})`;
+  rollEl.style.visibility = s > 0.02 ? 'visible' : 'hidden';
+  // text: stays just under whatever is lowest
+  const bottom = r > 0 ? top + s * (ROLL_BOTTOM - ROLL_TOP) : BLADE_TOP + 227.172 * stretch;
+  const gap = GAP_START + r * (GAP_END - GAP_START);
+  loadTextEl.style.transform = `translate3d(0, ${bottom + gap}px, 0)`;
 }
-showLoadStage(0, false);
+drawLoading(0);
 
-let loadTimer = null;
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const spring = (t) => Math.exp(-4.6 * t) * Math.cos(8.2 * t); // 1 → overshoot below 0 → settles at 0
+
+let loadRaf = 0, loadStart = 0;
+function loadFrame(now) {
+  const loopLen = LOAD_UP + LOAD_HOLD + LOAD_BOUNCE + LOAD_REST;
+  const el = now - loadStart;
+  if (el >= loopLen * LOAD_LOOPS) { drawLoading(0); loadRaf = 0; return; } // done: rests unrolled
+  const t = el % loopLen;
+  let p;
+  if (t < LOAD_UP) p = easeInOut(t / LOAD_UP);
+  else if (t < LOAD_UP + LOAD_HOLD) p = 1;
+  else if (t < LOAD_UP + LOAD_HOLD + LOAD_BOUNCE) {
+    const u = ((t - LOAD_UP - LOAD_HOLD) / LOAD_BOUNCE) * 1.5;
+    // once unrolled, the spring only stretches the blade — never re-rolls it
+    p = u < Math.PI / 2 / 8.2 ? spring(u) : Math.min(spring(u), 0);
+  }
+  else p = 0;
+  drawLoading(p);
+  loadRaf = requestAnimationFrame(loadFrame);
+}
+let loadPlaying = false;
 function startLoading() {
-  if (loadTimer) return;
-  let n = 0; // frames played
-  showLoadStage(0, false);
-  loadTimer = setInterval(() => {
-    n += 1;
-    const total = LOAD_STAGES.length * LOAD_LOOPS;
-    if (n >= total) { clearInterval(loadTimer); loadTimer = 'done'; return; }
-    const k = n % LOAD_STAGES.length;
-    showLoadStage(k, k !== 0); // back to stage 1: jump, don't slide the text down
-  }, LOAD_STEP_MS);
+  if (loadPlaying) return;
+  loadPlaying = true;
+  loadStart = performance.now();
+  loadRaf = requestAnimationFrame(loadFrame);
 }
 function stopLoading() {
-  if (!loadTimer) return;
-  if (loadTimer !== 'done') clearInterval(loadTimer);
-  loadTimer = null;
-  showLoadStage(0, false);
+  if (!loadPlaying) return;
+  loadPlaying = false;
+  cancelAnimationFrame(loadRaf);
+  drawLoading(0);
 }
 
 // ---- page indicator (Figma "Frame 27"): dot 12px, active pill 26px, gap 10px ----

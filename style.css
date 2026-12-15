@@ -206,8 +206,8 @@ body {
   pointer-events: none;
 }
 .load-art { position: absolute; inset: 0; }
-.load-stage { position: absolute; inset: 0; visibility: hidden; }
-.load-stage.on { visibility: visible; }
+.load-roll { position: absolute; inset: 0; will-change: transform; }
+.load-art .layer { transform-origin: 50% 0; }
 .load-text {
   position: absolute;
   left: 0;
@@ -220,6 +220,5 @@ body {
   letter-spacing: 1.92px; /* 8% */
   line-height: normal;
   white-space: nowrap;
-  transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.24, 1);
   will-change: transform;
 }
