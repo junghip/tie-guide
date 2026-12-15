@@ -126,8 +126,8 @@ const SLIDES = [
       ['da160a30fc39c440.svg', 159.03, 391.16, 37.244, 33.519, '-7.84% -7.07% -5.56% -7.06%'],
       ['29012aa171c311f6.svg', 152.33, 389.3, 20.857, 31.285, '-3.61% -4.61% -0.72% -8.41%'],
       ['8a56be69c4f690b8.svg', 181.75, 390.42, 21.601, 31.285, '-2.77% -4.72% -0.2% -8.08%', 180, 1],
-      ['eff05996082c9811.svg', 76.87, 392.65, 73.743, 88.64, '-2.7% -3.25% -2.62% -3.14%'],
-      ['225e297d90f5816f.svg', 204.84, 391.53, 72.253, 109.497, '-2.19% -3.31% -1.98% -3.01%', 180, 1],
+      // 만세 (both arms up): drawn in frame coordinates, see assets/manse.svg (tools/gen_manse.py)
+      ['manse.svg', 0, 0, 402, 874, '0'],
       ['6c2a746df7995fbe.svg', 91.99, 272.73, 170.949, 119.583, HEAD],
       ['1cb49c2d7e9b78cf.svg', 168.49, 359.13, 19.219, 15.642, '-10.46% -3.88% -3.86% -2.52%'],
       ['e6bd0015c21a7602.svg', 155.31, 310.71, 13.78, 5.587, BROW, 0, 1],
@@ -164,12 +164,12 @@ const ROLES = [
   ['bodyR', 'tieB', 'knot', 'hair', 'collar', 'collarL', 'collarR', 'head', 'eyeL', 'eyeR', 'browL',
     'browR', 'nose', 'cuffR', 'cuffL', 'bodyLine', 'bodyL', 'hand', 'tieA', 'hand2', 'armLine',
     'mouth', 'mouth2'],
-  ['hair', 'collar', 'collarL', 'collarR', 'bodyL', 'bodyR', 'head', 'mouth', 'browL', 'browR',
+  ['hair', 'collar', 'collarL', 'collarR', 'arms', 'head', 'mouth', 'browL', 'browR',
     'eyeR', 'eyeL', 'nose', 'band1', 'band2', 'band3', 'bodyLine', 'bodyLine2'],
 ];
 
 // Paint order: body behind, head and face on top (keeps overlaps like the Figma frames)
-const Z = ['bodyLine', 'bodyLine2', 'bodyL', 'bodyR', 'armLine', 'cuffL', 'cuffR', 'tieB', 'tieA',
+const Z = ['bodyLine', 'bodyLine2', 'arms', 'bodyL', 'bodyR', 'armLine', 'cuffL', 'cuffR', 'tieB', 'tieA',
   'tieC', 'collar', 'collarL', 'collarR', 'knot', 'hand', 'f1', 'f2', 'f3', 'hand2', 'handLine',
   'g1', 'g2', 'g3', 'hair', 'head', 'eyeL', 'eyeR', 'browL', 'browR', 'nose', 'mouth', 'mouth2',
   'band2', 'band1', 'band3'];
@@ -228,7 +228,15 @@ const sprites = STEPS.map((byRole) => {
   return out;
 });
 // apply paint order
-Z.forEach((role, z) => sprites.forEach((s) => s[role] && (s[role].box.style.zIndex = z)));
+// Per-step overrides: roles listed here are lifted to the top (in this order)
+const Z_TOP = {
+  2: ['tieB', 'tieA', 'knot', 'hand', 'f1', 'f2', 'f3', 'hand2', 'g1', 'g2', 'g3'], // step 3: tie over the body
+};
+sprites.forEach((set, si) => {
+  const top = Z_TOP[si] || [];
+  const order = Z.filter((r) => !top.includes(r)).concat(top);
+  order.forEach((role, z) => set[role] && (set[role].box.style.zIndex = z));
+});
 
 function place(sp, g, rot, opacity) {
   const { box, inner, L } = sp;
@@ -429,14 +437,27 @@ const endDrag = (e) => {
   track.classList.remove('dragging');
   const from = Math.round(drag.left / W);
   if (Math.abs(drag.moved) > 50) go(from + (drag.moved < 0 ? 1 : -1));
-  else if (Math.abs(drag.moved) < 6) {
-    const r = track.getBoundingClientRect();
-    go(from + (e.clientX - r.left > r.width / 2 ? 1 : -1));
-  } else go(from);
+  else if (Math.abs(drag.moved) < 6) go(from + 1); // click anywhere → next
+  else go(from);
   drag = null;
 };
 track.addEventListener('pointerup', endDrag);
 track.addEventListener('pointercancel', endDrag);
+
+// touch: a tap anywhere goes to the next step (a swipe turns into native scroll
+// and fires pointercancel instead, so it never counts as a tap)
+let tap = null;
+track.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse') return;
+  tap = { x: e.clientX, y: e.clientY, t: performance.now() };
+});
+track.addEventListener('pointerup', (e) => {
+  if (!tap || e.pointerType === 'mouse') return;
+  const still = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10;
+  if (still && performance.now() - tap.t < 400) go(Math.round(page()) + 1);
+  tap = null;
+});
+track.addEventListener('pointercancel', () => (tap = null));
 
 addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') go(Math.round(page()) + 1);
