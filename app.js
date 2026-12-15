@@ -202,8 +202,9 @@ const STEPS = SLIDES.map((s, i) => {
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const ease = (t) => t * t * (3 - 2 * t); // smoothstep
-// shared crossfade window for all line changes, centred on the midpoint (0.35 → 0.65)
-const SWAP = (raw) => ease(clamp01((raw - 0.35) / 0.3));
+// Drawings swap in one clean cut at the midpoint — no crossfade, so two poses are
+// never visible on top of each other. Matching parts still glide the whole way.
+const SWAP = (raw) => (raw < 0.5 ? 0 : 1);
 
 // ---- DOM ----
 const phone = document.getElementById('phone');
@@ -243,6 +244,9 @@ const sprites = STEPS.map((byRole) => {
   for (const role of Object.keys(byRole)) out[role] = makeSprite(byRole[role]);
   return out;
 });
+// decode every illustration up front so no step waits on image decoding
+document.querySelectorAll('#art img').forEach((img) => img.decode && img.decode().catch(() => {}));
+
 // apply paint order
 // Per-step overrides: roles listed here are lifted to the top (in this order)
 const Z_TOP = {
@@ -260,11 +264,19 @@ sprites.forEach((set, si) => {
   order.forEach((role, z) => set[role] && (set[role].box.style.zIndex = z));
 });
 
-function place(sp, g, rot, opacity) {
+// Sprites of the steps next to the current one are never fully hidden: they sit at
+// an invisible opacity so the browser has already decoded and painted them before
+// they fade in (otherwise the first frame of a busy step, e.g. step 3, hitches).
+const WARM = 0.001;
+function place(sp, g, rot, opacity, warm = false) {
   const { box, inner, L } = sp;
-  box.style.opacity = opacity;
-  box.style.visibility = opacity > 0.001 ? 'visible' : 'hidden';
-  if (opacity <= 0.001) return;
+  if (opacity <= WARM && !warm) {
+    if (box.style.visibility !== 'hidden') box.style.visibility = 'hidden';
+    return;
+  }
+  box.style.visibility = 'visible';
+  box.style.opacity = Math.max(opacity, WARM);
+  g = g || { x: L.x, y: L.y, w: L.w, h: L.h };
   Object.assign(box.style, { left: px(g.x), top: px(g.y), width: px(g.w), height: px(g.h) });
   inner.style.width = px(L.iw * (g.w / L.w));
   inner.style.height = px(L.ih * (g.h / L.h));
@@ -281,15 +293,16 @@ function renderArt(p) {
   const t = ease(clamp01(raw));
   const A = STEPS[i];
   const B = STEPS[i + 1]; // undefined past the last step → everything fades out
-  const fadeAll = !B ? 1 - ease(clamp01(raw)) : 1;
+  const fadeAll = !B ? 1 - SWAP(raw) : 1; // into the loading screen: same clean cut
 
   sprites.forEach((set, si) => {
     for (const role in set) {
       const sp = set[role];
-      if (si !== i && si !== i + 1) { place(sp, null, 0, 0); continue; }
+      const warm = si >= i - 1 && si <= i + 2; // neighbouring steps stay pre-painted
+      if (si !== i && si !== i + 1) { place(sp, null, sp.L.rot, 0, warm); continue; }
       const a = A[role], b = B && B[role];
       const mine = si === i ? a : b;
-      if (!mine) { place(sp, null, 0, 0); continue; }
+      if (!mine) { place(sp, null, 0, 0, warm); continue; }
 
       // geometry: glide toward the matching part in the other pose
       const g = a && b ? mixGeo(a, b, t) : geo(mine);
@@ -306,7 +319,7 @@ function renderArt(p) {
       } else {
         o = si === i ? 1 - SWAP(raw) : SWAP(raw);
       }
-      place(sp, g, rot, o * fadeAll);
+      place(sp, g, rot, o * fadeAll, warm);
     }
   });
 }
@@ -333,7 +346,7 @@ function renderText(p) {
     el.style.opacity = on;
     num.style.opacity = on;
   });
-  const end = ease(clamp01(p - (SLIDES.length - 1))); // 0 → 1 on the way to loading
+  const end = SWAP(p - (SLIDES.length - 1)); // loading screen cuts in at the midpoint
   document.getElementById('step').style.opacity = 1 - end;
   titleEl.style.opacity = 1 - end;
   loadingEl.style.opacity = end;
