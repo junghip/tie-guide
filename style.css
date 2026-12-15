@@ -101,8 +101,8 @@ body {
   text-align: center;
   font-family: 'Poppins', sans-serif;
   font-weight: 500;
-  font-size: 28px;
-  letter-spacing: -0.56px; /* -2% */
+  font-size: 32px;
+  letter-spacing: -0.64px; /* -2% */
   line-height: normal;
   white-space: nowrap;
 }

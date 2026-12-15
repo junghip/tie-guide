@@ -121,26 +121,41 @@ const SLIDES = [
   {
     num: 5, ord: '다섯번째', name: '내 맘대로',
     desc: '사실 모든 순서는 중요하지 않아요 그냥 내 맘대로, 내 멋대로 !',
+    // Figma: "iPhone 17 - 5 수정프레임" (1158:192), in Figma layer order (bottom → top)
     art: [
-      ['075eab7932cd679f.png', 115.08, 243.68, 131.098, 100.558, HAIR],
-      ['da160a30fc39c440.svg', 159.03, 391.16, 37.244, 33.519, '-7.84% -7.07% -5.56% -7.06%'],
-      ['29012aa171c311f6.svg', 152.33, 389.3, 20.857, 31.285, '-3.61% -4.61% -0.72% -8.41%'],
-      ['8a56be69c4f690b8.svg', 181.75, 390.42, 21.601, 31.285, '-2.77% -4.72% -0.2% -8.08%', 180, 1],
-      // 만세 (both arms up): drawn in frame coordinates, see assets/manse.svg (tools/gen_manse.py)
-      ['manse.svg?v=202612151604', 0, 0, 402, 874, '0'],
-      ['6c2a746df7995fbe.svg', 91.99, 272.73, 170.949, 119.583, HEAD],
-      ['1cb49c2d7e9b78cf.svg', 168.49, 359.13, 19.219, 15.642, '-10.46% -3.88% -3.86% -2.52%'],
-      ['e6bd0015c21a7602.svg', 155.31, 310.71, 13.78, 5.587, BROW, 0, 1],
-      ['b8491fe991a7bbf5.svg', 194.04, 310.71, 13.78, 5.587, BROW, 180, 0],
-      ['4d3001fa6bbe7b2e.svg', 193.47, 324.45, 12.971, 10.9, '-24.28% 3.49% -24.35% -19.87%', -175.94, 0, 12.29, 10.056],
-      ['b0c3d36b420d3d99.svg', 155.29, 322.71, 13.363, 11.399, '-24.28% 3.49% -24.35% -19.87%', 6.59, 1, 12.29, 10.056],
-      ['d9609459fa361d79.svg', 175.42, 339.77, 6.704, 6.704, EYE],
-      // headband tie (Group 1133:8589)
-      ['f5b44ddee01df3a2.png', 235.53, 196.75, 88.762, 126.9, '-1.54% -2.37%', -4.98, 0, 78.593, 120.531],
-      ['4fae7c4f8316cf78.png', 115.35, 242.49, 129.691, 47.091, '-4.6% -1.19% -2.41% -1.18%', -4.98, 0, 127.027, 36.198],
-      ['90e2fc37c6e5543a.svg', 232.55, 264.53, 22.651, 25.403, '-7.86% -9.01%', -4.98, 0, 20.671, 23.698],
-      ['a18474fd86467edf.svg', 114.77, 454, 9.69, 50.989, '-1.21% -28.73% -0.23% -27.17%', 3.66, 0, 6.469, 50.68],
-      ['e2a8dc5c4a5dc34d.svg', 237.39, 466.58, 3.352, 38.361, '-0.42% -55.34%'],
+      ['14c3ae174a39c113.svg', 210, 313, 141, 202, '-1.22% -1.79% -0.14% -0.26%'],
+      ['1fce734245d7c404.svg', 38.5, 310.5, 116.5, 203, '-1.21% -0.38% 0 -2.14%'],
+      ['42173f35006f2b5c.svg', 180.5, 410.5, 0, 20.5, '0 -1.86px'],
+      ['2eff3ff26b3bf8b2.svg', 163.5, 391.5, 34.5, 19, '-6.42% -4.07% -9.79% -4.08%'],
+      ['b939680baae82204.svg', 185, 389.5, 24, 32.049, '-2.04% -7.78% -5.8% -4.23%'],
+      ['075eab7932cd679f.png', 115.09, 243.93, 131.098, 100.558, HAIR],
+      ['6c2a746df7995fbe.svg', 92, 272.98, 170.949, 119.583, HEAD],
+      ['1cb49c2d7e9b78cf.svg', 168.5, 359.38, 19.219, 15.642, '-10.46% -3.88% -3.86% -2.52%'],
+      ['e6bd0015c21a7602.svg', 155.31, 310.97, 13.78, 5.587, BROW, 0, 1],
+      ['b8491fe991a7bbf5.svg', 194.05, 310.97, 13.78, 5.587, BROW, 180, 0],
+      ['4d3001fa6bbe7b2e.svg', 193.48, 324.7, 12.971, 10.9, '-24.28% 3.49% -24.35% -19.87%', -175.94, 0, 12.29, 10.056],
+      ['b0c3d36b420d3d99.svg', 155.3, 322.96, 13.363, 11.399, '-24.28% 3.49% -24.35% -19.87%', 6.59, 1, 12.29, 10.056],
+      ['d9609459fa361d79.svg', 175.43, 340.02, 6.704, 6.704, EYE],
+      ['f5b44ddee01df3a2.png', 235.54, 197, 88.762, 126.9, '-1.54% -2.37%', -4.98, 0, 78.593, 120.531],
+      ['4fae7c4f8316cf78.png', 115.36, 242.74, 129.691, 47.091, '-4.6% -1.19% -2.41% -1.18%', -4.98, 0, 127.027, 36.198],
+      ['90e2fc37c6e5543a.svg', 232.56, 264.78, 22.651, 25.403, '-7.86% -9.01%', -4.98, 0, 20.671, 23.698],
+      ['38a1c5ef12351b64.svg', 154.5, 389.5, 22, 32.5, '-0.18% -5.07% -5.72% -8.45%'],
+      ['339b37c034b7aa34.svg', 316.83, 263.49, 20.173, 50.008, '-3.72% -10.76% -1.55% -9.22%'],
+      ['9200629c6440a694.svg', 327, 254, 42.12, 73, '-2.55% -4.41% -1.08% -3.49%'],
+      ['013c84ab7f6ab483.svg', 55.12, 265.49, 20.173, 47.508, '-3.92% -10.76% -1.14% -9.22%', 180, 1],
+      ['341c02f22b8eebbb.svg', 23, 256, 42.12, 66.5, '-2.8% -4.41% -1.03% -3.49%', 180, 1],
+      ['f5b53db1d325f3f3.svg', 341, 212.5, 7, 22, '-2.56% -25.32%'],
+      ['dda49ffc4ebc6bc1.svg', 355.5, 227, 15.5, 14, '-9.86% -8.04%'],
+      ['e4eae504cc75d888.svg', 44, 212.5, 9, 22.5, '-3.07% -19.19%'],
+      ['19f73f14a08d77ca.svg', 21, 225.5, 14.5, 16.5, '-7.44% -9.64%'],
+      ['54dd1272071e88c8.svg', 55, 264, 3, 5, '-19.24% -53.45%'],
+      ['2b7df8c860c26e7f.svg', 52, 277, 7.5, 5.573, '-12.04% -23.27% -33.55% -4.89%'],
+      ['648152ec113b58c7.svg', 42, 270, 8.915, 19.5, '-6.56% -21.05% -9.41% -4%'],
+      ['99e8893ae5ab2eeb.svg', 33, 277.5, 10.04, 15.772, '-7.59% -18.63% -11.88% -17.29%'],
+      ['87bec529e0f14cd1.svg', 334.5, 262, 3, 5, '-19.24% -53.45%', 180, 1],
+      ['5df79ece9d74a626.svg', 333, 275, 7.5, 5.573, '-12.04% -23.27% -33.55% -4.89%', 180, 1],
+      ['f2c48c877ff3107b.svg', 341.59, 268, 8.915, 19.5, '-6.56% -21.05% -9.41% -4%', 180, 1],
+      ['494619336f05a5e3.svg', 349.46, 275.5, 10.04, 15.772, '-7.59% -18.63% -11.88% -17.29%', 180, 1],
     ],
   },
 ];
@@ -164,12 +179,13 @@ const ROLES = [
   ['bodyR', 'tieB', 'knot', 'hair', 'collar', 'collarL', 'collarR', 'head', 'eyeL', 'eyeR', 'browL',
     'browR', 'nose', 'cuffR', 'cuffL', 'bodyLine', 'bodyL', 'hand', 'tieA', 'hand2', 'armLine',
     'mouth', 'mouth2'],
-  ['hair', 'collar', 'collarL', 'collarR', 'arms', 'head', 'mouth', 'browL', 'browR',
-    'eyeR', 'eyeL', 'nose', 'band1', 'band2', 'band3', 'bodyLine', 'bodyLine2'],
+  ['bodyR', 'bodyL', 'collarLine', 'collar', 'collarR', 'hair', 'head', 'mouth', 'browL', 'browR',
+    'eyeR', 'eyeL', 'nose', 'band1', 'band2', 'band3', 'collarL', 'cuffR', 'hand2', 'cuffL', 'hand',
+    'g1', 'g2', 'f1', 'f2', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8'],
 ];
 
 // Paint order: body behind, head and face on top (keeps overlaps like the Figma frames)
-const Z = ['bodyLine', 'bodyLine2', 'arms', 'bodyL', 'bodyR', 'armLine', 'cuffL', 'cuffR', 'tieB', 'tieA',
+const Z = ['bodyLine', 'bodyLine2', 'bodyL', 'bodyR', 'armLine', 'cuffL', 'cuffR', 'tieB', 'tieA',
   'tieC', 'collar', 'collarL', 'collarR', 'knot', 'hand', 'f1', 'f2', 'f3', 'hand2', 'handLine',
   'g1', 'g2', 'g3', 'hair', 'head', 'eyeL', 'eyeR', 'browL', 'browR', 'nose', 'mouth', 'mouth2',
   'band2', 'band1', 'band3'];
@@ -232,7 +248,13 @@ const sprites = STEPS.map((byRole) => {
 const Z_TOP = {
   2: ['tieB', 'tieA', 'knot', 'hand', 'f1', 'f2', 'f3', 'hand2', 'g1', 'g2', 'g3'], // step 3: tie over the body
 };
+// steps whose paint order is simply their art order (taken straight from Figma)
+const Z_NATIVE = new Set([4]);
 sprites.forEach((set, si) => {
+  if (Z_NATIVE.has(si)) {
+    ROLES[si].forEach((role, k) => set[role] && (set[role].box.style.zIndex = k));
+    return;
+  }
   const top = Z_TOP[si] || [];
   const order = Z.filter((r) => !top.includes(r)).concat(top);
   order.forEach((role, z) => set[role] && (set[role].box.style.zIndex = z));
@@ -376,7 +398,8 @@ probe.className = 'safe-probe';
 // frame area used to fit/centre the scene on mobile (title y≈110 → old dots y=813).
 // Kept as-is so moving the dots up (CSS) doesn't re-centre everything else.
 const CONTENT_TOP = 100, CONTENT_BOTTOM = 833;
-const MOBILE_SHIFT = 30; // move the whole scene down (screen px)
+const MOBILE_SHIFT = 60; // move the whole scene down (screen px), limited so the dots stay clear of the bottom bar
+const DOTS_BOTTOM = 777; // mobile dots: top 765 + 12
 
 function fit() {
   const at = page();
@@ -393,7 +416,9 @@ function fit() {
     const s = Math.min(vw / 402, avail / span);
     scene.style.setProperty('--ss', s);
     scene.style.setProperty('--sx', `${(vw - 402 * s) / 2}px`);
-    scene.style.setProperty('--sy', `${top + (avail - span * s) / 2 - CONTENT_TOP * s + MOBILE_SHIFT}px`);
+    const centred = top + (avail - span * s) / 2 - CONTENT_TOP * s;
+    const lowest = vh - bottom - DOTS_BOTTOM * s; // dots may not go below this
+    scene.style.setProperty('--sy', `${Math.min(centred + MOBILE_SHIFT, Math.max(centred, lowest))}px`);
   } else {
     phone.style.setProperty('--fit', Math.min(1, innerWidth / 402, innerHeight / 874));
     ['--ss', '--sx', '--sy'].forEach((v) => scene.style.removeProperty(v));
