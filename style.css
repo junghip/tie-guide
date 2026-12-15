@@ -38,6 +38,37 @@ body {
   flex: none;
 }
 
+/* The 402×874 Figma scene. Desktop: drawn 1:1 inside the scaled phone frame.
+   Mobile: app.js scales/positions it to fill the screen (--sx, --sy, --ss). */
+.scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  transform-origin: 0 0;
+  transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(var(--ss, 1));
+}
+
+/* Mobile: full-bleed white screen instead of a framed phone */
+@media (max-width: 600px) {
+  html, body { background: var(--paper); }
+  .stage { display: block; }
+  .phone {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    transform: none;
+  }
+}
+/* probe for iOS safe areas (read by app.js) */
+.safe-probe {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
 /* Invisible scroller on top: it only provides snapping scroll progress */
 .track {
   position: absolute;
@@ -54,7 +85,7 @@ body {
 .track::-webkit-scrollbar { display: none; }
 .track.dragging { scroll-snap-type: none; cursor: grabbing; }
 .track .page {
-  flex: 0 0 var(--phone-w);
+  flex: 0 0 100%;
   height: 100%;
   scroll-snap-align: start;
   scroll-snap-stop: always;

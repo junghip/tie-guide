@@ -198,7 +198,8 @@ const numEl = document.getElementById('nums');
 const titleEl = document.getElementById('title');
 const loadingEl = document.getElementById('loading');
 const dotsEl = document.getElementById('dots');
-const W = 402;
+// one scroll page = the scroller's own width (402 on desktop, screen width on mobile)
+let W = 402;
 const PAGES = SLIDES.length + 1; // + loading screen
 
 // one sprite per (step, role)
@@ -359,10 +360,41 @@ function settle() {
 }
 track.addEventListener('scrollend', settle);
 
+// Layout: framed phone on desktop, full-bleed on mobile
+const scene = document.getElementById('scene');
+const mobile = matchMedia('(max-width: 600px)');
+const probe = document.body.appendChild(document.createElement('div'));
+probe.className = 'safe-probe';
+// part of the 874-tall frame that holds content: title (y≈110) → dots (y=813)
+const CONTENT_TOP = 100, CONTENT_BOTTOM = 833;
+
 function fit() {
-  phone.style.setProperty('--fit', Math.min(1, innerWidth / 402, innerHeight / 874));
+  const at = page();
+  if (mobile.matches) {
+    phone.style.setProperty('--fit', 1);
+    const vw = phone.clientWidth, vh = phone.clientHeight;
+    const ps = getComputedStyle(probe);
+    const top = parseFloat(ps.paddingTop) || 0;
+    // touch phones: leave room for Safari's floating bottom toolbar
+    const toolbar = matchMedia('(pointer: coarse)').matches ? 56 : 16;
+    const bottom = (parseFloat(ps.paddingBottom) || 0) + toolbar;
+    const avail = vh - top - bottom;
+    const span = CONTENT_BOTTOM - CONTENT_TOP;
+    const s = Math.min(vw / 402, avail / span);
+    scene.style.setProperty('--ss', s);
+    scene.style.setProperty('--sx', `${(vw - 402 * s) / 2}px`);
+    scene.style.setProperty('--sy', `${top + (avail - span * s) / 2 - CONTENT_TOP * s}px`);
+  } else {
+    phone.style.setProperty('--fit', Math.min(1, innerWidth / 402, innerHeight / 874));
+    ['--ss', '--sx', '--sy'].forEach((v) => scene.style.removeProperty(v));
+  }
+  W = track.clientWidth || 402;
+  // keep the same step in view after a size change
+  if (Number.isFinite(at)) track.scrollLeft = Math.round(at) * W;
+  render();
 }
 addEventListener('resize', fit);
+mobile.addEventListener('change', fit);
 fit();
 
 // vertical mouse wheel → one step per gesture (trackpad horizontal scroll is native)

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
   <title>How to Tie a Tie</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,7 +13,8 @@
 <body>
   <main class="stage">
     <div class="phone" id="phone" tabindex="0">
-      <!-- one continuous scene; scroll progress drives every element -->
+      <!-- one continuous 402×874 scene; scroll progress drives every element -->
+      <div class="scene" id="scene">
       <h1 class="title" id="title">How to Tie a Tie</h1>
       <div class="art" id="art" aria-hidden="true"></div>
       <div class="step" id="step">
@@ -21,6 +23,7 @@
       </div>
       <p class="loading" id="loading">신박한 로딩</p>
       <div class="dots" id="dots" role="status"></div>
+      </div>
       <!-- invisible snapping scroller that captures swipe / trackpad / wheel -->
       <div class="track" id="track"></div>
     </div>
