@@ -9,26 +9,25 @@
     html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
     body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-    /* what's behind the glass (sharp): the eye chart. Swap with ?src=… */
-    .behind { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
-    img.behind {
-      object-fit: contain;
-      box-sizing: border-box;
-      padding: calc(24px + env(safe-area-inset-top)) 16px calc(72px + env(safe-area-inset-bottom));
-      background: #fff;
+    /* Fogged glass, built so it also works in iOS Safari:
+       - .blurred: the picture blurred with a plain CSS filter (+ a light fog tint)
+       - #clear:   a canvas on top; wiping paints the SHARP picture into it, only
+                   where the cloth has passed. No backdrop-filter / mask involved. */
+    .blurred {
+      position: fixed;
+      pointer-events: none;
+      filter: blur(30px) saturate(1.05);
+      -webkit-filter: blur(30px) saturate(1.05);
+      transform: translateZ(0);
     }
-
-    /* the fogged glass: blurs whatever is behind it; the mask is punched out where wiped */
-    .fog {
+    .tint { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.22); pointer-events: none; }
+    #clear {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       touch-action: none;
       cursor: none;
-      -webkit-backdrop-filter: blur(30px) saturate(1.05);
-      backdrop-filter: blur(30px) saturate(1.05);
-      background: rgba(255, 255, 255, 0.22);
-      -webkit-mask-size: 100% 100%;
-      mask-size: 100% 100%;
     }
 
     /* the cloth follows the finger like a cursor */
@@ -59,74 +58,79 @@
   </style>
 </head>
 <body>
-  <img class="behind" id="behind" src="eyechart.jpg" alt="" draggable="false" />
-  <div class="fog" id="fog" aria-label="흐린 유리 — 문질러서 닦아 보세요"></div>
+  <img class="blurred" id="blurred" src="eyechart.jpg" alt="" draggable="false" />
+  <div class="tint"></div>
+  <canvas id="clear" aria-label="흐린 유리 — 문질러서 닦아 보세요"></canvas>
   <img class="cloth" id="cloth" src="cloth.png" alt="" draggable="false" />
   <p class="hint" id="hint">화면을 문질러 닦아 보세요</p>
 
   <script>
-    // ?src=… lets you put any page or image behind the glass
-    const src = new URLSearchParams(location.search).get('src');
-    if (src) {
-      const behind = document.getElementById('behind');
-      if (/\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(src)) behind.src = src;
-      else { // a web page instead of an image
-        const frame = document.createElement('iframe');
-        frame.className = 'behind'; frame.src = src; frame.tabIndex = -1;
-        behind.replaceWith(frame);
-      }
-    }
+    // ?src=some-image.jpg puts another picture behind the glass
+    const SRC = new URLSearchParams(location.search).get('src') || 'eyechart.jpg';
 
-    const fog = document.getElementById('fog');
+    const blurred = document.getElementById('blurred');
+    const clear = document.getElementById('clear');
     const cloth = document.getElementById('cloth');
     const hint = document.getElementById('hint');
+    const ctx = clear.getContext('2d');
+    blurred.src = SRC;
 
-    // ---- mask: opaque = fogged, transparent = wiped. Kept at half resolution. ----
-    const MASK_SCALE = 0.5;
-    const mask = document.createElement('canvas');
-    const mctx = mask.getContext('2d');
-    function resetFog() {
-      mask.width = Math.ceil(innerWidth * MASK_SCALE);
-      mask.height = Math.ceil(innerHeight * MASK_SCALE);
-      mctx.globalCompositeOperation = 'source-over';
-      mctx.fillStyle = '#000';
-      mctx.fillRect(0, 0, mask.width, mask.height);
-      dirty = true;
+    const sharp = new Image();
+    sharp.src = SRC;
+
+    // ---- layout: the picture fits inside the screen (contain) with some margin ----
+    const PAD = { top: 24, side: 16, bottom: 72 };
+    let dpr = 1, rect = { x: 0, y: 0, w: 0, h: 0 };
+    function layout() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const W = innerWidth, H = innerHeight;
+      clear.width = Math.round(W * dpr);
+      clear.height = Math.round(H * dpr);
+      ctx.clearRect(0, 0, clear.width, clear.height);
+      if (!sharp.naturalWidth) return;
+      const bw = W - PAD.side * 2, bh = H - PAD.top - PAD.bottom;
+      const k = Math.min(bw / sharp.naturalWidth, bh / sharp.naturalHeight);
+      rect.w = sharp.naturalWidth * k; rect.h = sharp.naturalHeight * k;
+      rect.x = (W - rect.w) / 2; rect.y = PAD.top + (bh - rect.h) / 2;
+      Object.assign(blurred.style, { left: rect.x + 'px', top: rect.y + 'px', width: rect.w + 'px', height: rect.h + 'px' });
     }
 
-    // ---- brush: the cloth's footprint, soft-edged so the wipe looks like fabric on glass ----
+    // ---- brush: the cloth's footprint (rounded rect), rotated with the cloth ----
     const CLOTH_W = 132, CLOTH_H = 132 * 510 / 631;
-    const BRUSH_W = CLOTH_W * 0.82 * MASK_SCALE, BRUSH_H = CLOTH_H * 0.78 * MASK_SCALE;
-    const brush = document.createElement('canvas');
-    const pad = 10;
-    brush.width = BRUSH_W + pad * 2; brush.height = BRUSH_H + pad * 2;
-    const bctx = brush.getContext('2d');
-    bctx.filter = 'blur(1.5px)'; // nearly crisp edge: the cleared path follows the cloth exactly
-    bctx.fillStyle = '#000';
-    bctx.beginPath();
-    bctx.roundRect(pad, pad, BRUSH_W, BRUSH_H, 10);
-    bctx.fill();
-
-    function stamp(x, y, angle) {
-      mctx.save();
-      mctx.globalCompositeOperation = 'destination-out';
-      mctx.globalAlpha = 1;                    // wherever the cloth passes is fully clear
-      mctx.translate(x * MASK_SCALE, y * MASK_SCALE);
-      mctx.rotate(angle);
-      mctx.drawImage(brush, -brush.width / 2, -brush.height / 2);
-      mctx.restore();
-      dirty = true;
+    const BRUSH_W = CLOTH_W * 0.82, BRUSH_H = CLOTH_H * 0.78, BRUSH_R = 12;
+    const tmp = document.createElement('canvas');
+    const tctx = tmp.getContext('2d');
+    function roundRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
     }
 
-    let dirty = true;
-    function flush() {
-      if (dirty) {
-        const url = `url(${mask.toDataURL()})`;
-        fog.style.webkitMaskImage = url;
-        fog.style.maskImage = url;
-        dirty = false;
-      }
-      requestAnimationFrame(flush);
+    // paint the sharp picture into the cloth's footprint at (x, y)
+    function stamp(x, y, angle) {
+      if (!rect.w) return;
+      const s = Math.ceil(Math.hypot(BRUSH_W, BRUSH_H) + 4);  // box that fits the rotated brush (CSS px)
+      const S = Math.ceil(s * dpr);
+      if (tmp.width !== S) { tmp.width = S; tmp.height = S; }
+      tctx.setTransform(1, 0, 0, 1, 0, 0);
+      tctx.globalCompositeOperation = 'source-over';
+      tctx.clearRect(0, 0, S, S);
+      tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tctx.save();
+      tctx.translate(s / 2, s / 2);
+      tctx.rotate(angle);
+      roundRectPath(tctx, -BRUSH_W / 2, -BRUSH_H / 2, BRUSH_W, BRUSH_H, BRUSH_R);
+      tctx.fillStyle = '#000';
+      tctx.fill();
+      tctx.restore();
+      tctx.globalCompositeOperation = 'source-in';
+      tctx.fillStyle = '#fff';                                  // white page around the picture
+      tctx.fillRect(0, 0, s, s);
+      tctx.drawImage(sharp, rect.x - (x - s / 2), rect.y - (y - s / 2), rect.w, rect.h);
+      ctx.drawImage(tmp, Math.round((x - s / 2) * dpr), Math.round((y - s / 2) * dpr));
     }
 
     // ---- pointer: cloth follows, tilts with the swipe; pressing wipes ----
@@ -135,15 +139,24 @@
       const k = pressed ? 0.94 : 1;
       cloth.style.transform = `translate(${x - CLOTH_W / 2}px, ${y - CLOTH_H / 2}px) rotate(${angle}rad) scale(${k})`;
     }
-    function onMove(e) {
+    function showCloth(on) { cloth.classList.toggle('show', on); shown = on; }
+
+    clear.addEventListener('pointerdown', (e) => {
+      down = true; last = { x: e.clientX, y: e.clientY };
+      clear.setPointerCapture(e.pointerId);
+      stamp(e.clientX, e.clientY, angle);
+      moveCloth(e.clientX, e.clientY, true);
+      showCloth(true);
+      hint.classList.add('gone');
+    });
+    clear.addEventListener('pointermove', (e) => {
       const x = e.clientX, y = e.clientY;
       if (last) {
-        const dx = x - last.x;
-        // tilt a little in the direction of travel, ease back when still
-        angle += (Math.max(-0.35, Math.min(0.35, dx * 0.02)) - angle) * 0.25;
+        // tilt a little in the direction of travel
+        angle += (Math.max(-0.35, Math.min(0.35, (x - last.x) * 0.02)) - angle) * 0.25;
         if (down) {
           const dist = Math.hypot(x - last.x, y - last.y);
-          const steps = Math.max(1, Math.ceil(dist / 4));
+          const steps = Math.max(1, Math.ceil(dist / 5));
           for (let i = 1; i <= steps; i++) {
             const t = i / steps;
             stamp(last.x + (x - last.x) * t, last.y + (y - last.y) * t, angle);
@@ -152,34 +165,25 @@
       }
       last = { x, y };
       moveCloth(x, y, down);
-      if (!shown) { cloth.classList.add('show'); shown = true; }
-    }
-    fog.addEventListener('pointerdown', (e) => {
-      down = true; last = { x: e.clientX, y: e.clientY };
-      fog.setPointerCapture(e.pointerId);
-      stamp(e.clientX, e.clientY, angle);
-      moveCloth(e.clientX, e.clientY, true);
-      cloth.classList.add('show'); shown = true;
-      hint.classList.add('gone');
+      if (!shown) showCloth(true);
     });
-    fog.addEventListener('pointermove', onMove);
     const up = (e) => {
       down = false;
       moveCloth(e.clientX, e.clientY, false);
-      // on touch the cloth goes away with the finger
-      if (e.pointerType !== 'mouse') { cloth.classList.remove('show'); shown = false; last = null; }
+      if (e.pointerType !== 'mouse') { showCloth(false); last = null; } // on touch the cloth leaves with the finger
     };
-    fog.addEventListener('pointerup', up);
-    fog.addEventListener('pointercancel', up);
-    fog.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { cloth.classList.remove('show'); shown = false; } });
+    clear.addEventListener('pointerup', up);
+    clear.addEventListener('pointercancel', up);
+    clear.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') showCloth(false); });
 
     // fog the glass again: double-tap / double-click, or the R key
-    fog.addEventListener('dblclick', () => { resetFog(); hint.classList.remove('gone'); });
-    addEventListener('keydown', (e) => { if (e.key === 'r' || e.key === 'R') { resetFog(); hint.classList.remove('gone'); } });
-    addEventListener('resize', resetFog);
+    const refog = () => { ctx.clearRect(0, 0, clear.width, clear.height); hint.classList.remove('gone'); };
+    clear.addEventListener('dblclick', refog);
+    addEventListener('keydown', (e) => { if (e.key === 'r' || e.key === 'R') refog(); });
+    addEventListener('resize', layout);
 
-    resetFog();
-    requestAnimationFrame(flush);
+    sharp.decode ? sharp.decode().then(layout, layout) : (sharp.onload = layout);
+    layout();
   </script>
 </body>
 </html>
