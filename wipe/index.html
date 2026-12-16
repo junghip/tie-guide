@@ -117,9 +117,20 @@
       ctx.clearRect(0, 0, clear.width, clear.height);
       if (!sharp.naturalWidth) return;
       const bw = W - PAD.side * 2, bh = H - PAD.top - PAD.bottom;
-      const k = Math.min(bw / sharp.naturalWidth, bh / sharp.naturalHeight);
+      // phones: fill the width (the frame's empty top/bottom margins get cropped);
+      // wide screens: show the whole frame
+      const k = W <= 600
+        ? bw / sharp.naturalWidth
+        : Math.min(bw / sharp.naturalWidth, bh / sharp.naturalHeight);
       rect.w = sharp.naturalWidth * k; rect.h = sharp.naturalHeight * k;
       rect.x = (W - rect.w) / 2; rect.y = PAD.top + (bh - rect.h) / 2;
+      if (rect.h > bh) {
+        // taller than the screen: centre on the chart itself (frame y≈70–780 of 874),
+        // so the uneven empty margins are what gets cropped — without leaving gaps
+        const CONTENT_MID = 425 / 874;
+        rect.y = PAD.top + bh / 2 - CONTENT_MID * rect.h;
+        rect.y = Math.min(PAD.top, Math.max(PAD.top + bh - rect.h, rect.y));
+      }
       Object.assign(blurred.style, { left: rect.x + 'px', top: rect.y + 'px', width: rect.w + 'px', height: rect.h + 'px' });
     }
 
