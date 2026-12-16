@@ -84,7 +84,7 @@
   </style>
 </head>
 <body>
-  <img class="blurred" id="blurred" src="eyechart.jpg" alt="" draggable="false" />
+  <img class="blurred" id="blurred" src="chart.jpg" alt="" draggable="false" />
   <div class="tint"></div>
   <canvas id="clear" aria-label="흐린 유리 — 문질러서 닦아 보세요"></canvas>
   <img class="cloth" id="cloth" src="cloth.png?v=2" alt="" draggable="false" />
@@ -93,7 +93,8 @@
 
   <script>
     // ?src=some-image.jpg puts another picture behind the glass
-    const SRC = new URLSearchParams(location.search).get('src') || 'eyechart.jpg';
+    // default: Figma 'for 케타 › 효과 있어?' (1202:207), exported at 3x
+    const SRC = new URLSearchParams(location.search).get('src') || 'chart.jpg';
 
     const blurred = document.getElementById('blurred');
     const clear = document.getElementById('clear');
@@ -105,8 +106,8 @@
     const sharp = new Image();
     sharp.src = SRC;
 
-    // ---- layout: the picture fits inside the screen (contain) with some margin ----
-    const PAD = { top: 24, side: 16, bottom: 72 };
+    // ---- layout: the picture is a full 402×874 screen design → fit it to the screen ----
+    const PAD = { top: 0, side: 0, bottom: 0 };
     let dpr = 1, rect = { x: 0, y: 0, w: 0, h: 0 };
     function layout() {
       dpr = Math.min(window.devicePixelRatio || 1, 2.5);
