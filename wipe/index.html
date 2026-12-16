@@ -89,7 +89,7 @@
   <canvas id="clear" aria-label="흐린 유리 — 문질러서 닦아 보세요"></canvas>
   <img class="cloth" id="cloth" src="cloth.png?v=2" alt="" draggable="false" />
   <p class="hint" id="hint">화면을 문질러 닦아 보세요</p>
-  <a class="close" href="../buy/?v=20261217015755" aria-label="닫기"></a>
+  <a class="close" href="../buy/?v=20261217020537" aria-label="닫기"></a>
 
   <script>
     // ?src=some-image.jpg puts another picture behind the glass
@@ -138,10 +138,8 @@
     // ---- wiping model ----
     // The sharp picture is drawn ONCE, aligned to the screen; what changes is a
     // "how clean is it here" mask (alpha 0 → 1). Each stroke adds PASS to the
-    // places it covered (overlaps within one stroke count once), so it takes
-    // about three strokes to clear a spot completely; the blur fades each time.
-    const PASS = 0.34;
-    const CURVE = new Uint8ClampedArray(256).map((_, a) => Math.round(255 * Math.pow(a / 255, 1.7)));
+    // places it covered (PASS = 1: one stroke clears it).
+    const PASS = 1;                               // one stroke clears its path completely
     const MASK_SCALE = 0.5;                       // masks at half resolution (soft, cheap)
     const mk = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; };
     const [done, dctx] = mk();                    // cleanliness so far
@@ -158,7 +156,8 @@
 
     // ---- brush: the cloth's footprint (rounded rect), rotated with the cloth ----
     const CLOTH_W = 132, CLOTH_H = 132 * 510 / 631;
-    const BRUSH_W = CLOTH_W * 0.82, BRUSH_H = CLOTH_H * 0.78, BRUSH_R = 12;
+    const BRUSH_SIZE = 0.8;                       // wiped area relative to before (0.8×)
+    const BRUSH_W = CLOTH_W * 0.82 * BRUSH_SIZE, BRUSH_H = CLOTH_H * 0.78 * BRUSH_SIZE, BRUSH_R = 10;
     function roundRectPath(c, x, y, w, h, r) {
       c.beginPath();
       c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -188,6 +187,8 @@
       dctx.restore();
       sctx.clearRect(0, 0, stroke.width, stroke.height);
       dirty = true;
+      // tell the purchase page the glass has been wiped (shows the 'Wow~' version)
+      try { sessionStorage.setItem('wiped', '1'); } catch (e) {}
     }
 
     // ---- render: sharp picture (aligned once) × cleanliness ----
@@ -204,10 +205,6 @@
         vctx.drawImage(stroke, 0, 0);
         vctx.globalAlpha = 1;
         vctx.globalCompositeOperation = 'source-over';
-        // ease the passes: 1st ≈ 15%, 2nd ≈ 50%, 3rd = 100% clear
-        const img = vctx.getImageData(0, 0, view.width, view.height), px = img.data;
-        for (let i = 3; i < px.length; i += 4) px[i] = CURVE[px[i]];
-        vctx.putImageData(img, 0, 0);
 
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalCompositeOperation = 'source-over';

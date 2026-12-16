@@ -389,7 +389,7 @@ const LOAD_FRAMES = [
 ];
 const LOAD_FRAME_MS = 480; // how long each frame is shown
 const LOAD_LOOPS_MOBILE = 2;      // phones: loop the loading twice…
-const NEXT_PAGE = 'buy/?v=20261217015755';         // …then go to the purchase page
+const NEXT_PAGE = 'buy/?v=20261217020537';         // …then go to the purchase page
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');

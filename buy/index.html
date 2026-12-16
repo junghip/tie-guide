@@ -85,6 +85,13 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* after the glass has been wiped — Figma 구매 (1202:324): thumbs-up man,
+       "Wow~ 효과 좋은데?", bottom block 21px higher, copy 5px higher */
+    .wow .copy { top: 566px; }
+    .wow a.man-link { left: 0; top: 634px; width: 189px; height: 207px; }
+    .wow .ask { top: 775px; }
+    .wow .buy { top: 786px; }
   </style>
 </head>
 <body>
@@ -99,8 +106,8 @@
       <p class="copy">나를 옥죄어오는 넥타이? 똑바로 맬 필요 없어<br />내 멋대로 매자!</p>
 
       <!-- the man and his question both open the glass-wiping demo -->
-      <a class="tap man-link" href="../wipe/?v=20261217015755" aria-label="효과 확인하기"><img src="man.png" alt="" /></a>
-      <a class="tap ask" href="../wipe/?v=20261217015755"><img src="bubble.svg" alt="" /><span>이거 진짜 효과 있어?</span></a>
+      <a class="tap man-link" href="../wipe/?v=20261217020537" aria-label="효과 확인하기"><img id="man" src="man.png" alt="" /></a>
+      <a class="tap ask" href="../wipe/?v=20261217020537"><img src="bubble.svg" alt="" /><span id="askText">이거 진짜 효과 있어?</span></a>
       <button class="tap buy" id="buy" type="button"><img src="button.svg" alt="" /><span>구매하기</span></button>
     </main>
   </div>
@@ -118,6 +125,15 @@
     }
     addEventListener('resize', fit);
     fit();
+
+    // came back from wiping the glass → the happy version
+    let wiped = false;
+    try { wiped = sessionStorage.getItem('wiped') === '1'; } catch (e) {}
+    if (wiped) {
+      frame.classList.add('wow');
+      document.getElementById('man').src = 'man-wow.png';
+      document.getElementById('askText').textContent = 'Wow~ 효과 좋은데?';
+    }
 
     // payment isn't hooked up yet
     const toast = document.getElementById('toast');
