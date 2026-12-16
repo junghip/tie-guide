@@ -89,7 +89,7 @@
   <canvas id="clear" aria-label="흐린 유리 — 문질러서 닦아 보세요"></canvas>
   <img class="cloth" id="cloth" src="cloth.png?v=2" alt="" draggable="false" />
   <p class="hint" id="hint">화면을 문질러 닦아 보세요</p>
-  <a class="close" href="../buy/" aria-label="닫기"></a>
+  <a class="close" href="../buy/?v=20261217015755" aria-label="닫기"></a>
 
   <script>
     // ?src=some-image.jpg puts another picture behind the glass
@@ -141,11 +141,13 @@
     // places it covered (overlaps within one stroke count once), so it takes
     // about three strokes to clear a spot completely; the blur fades each time.
     const PASS = 0.34;
+    const CURVE = new Uint8ClampedArray(256).map((_, a) => Math.round(255 * Math.pow(a / 255, 1.7)));
     const MASK_SCALE = 0.5;                       // masks at half resolution (soft, cheap)
     const mk = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; };
     const [done, dctx] = mk();                    // cleanliness so far
     const [stroke, sctx] = mk();                  // area covered by the current stroke
     const [view, vctx] = mk();                    // done + current stroke (what's shown)
+    vctx.imageSmoothingEnabled = true;
     function resetMasks() {
       for (const [c] of [[done], [stroke], [view]]) {
         c.width = Math.ceil(innerWidth * MASK_SCALE);
@@ -202,6 +204,10 @@
         vctx.drawImage(stroke, 0, 0);
         vctx.globalAlpha = 1;
         vctx.globalCompositeOperation = 'source-over';
+        // ease the passes: 1st ≈ 15%, 2nd ≈ 50%, 3rd = 100% clear
+        const img = vctx.getImageData(0, 0, view.width, view.height), px = img.data;
+        for (let i = 3; i < px.length; i += 4) px[i] = CURVE[px[i]];
+        vctx.putImageData(img, 0, 0);
 
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalCompositeOperation = 'source-over';
