@@ -55,6 +55,32 @@
       transition: opacity 0.5s;
     }
     .hint.gone { opacity: 0; }
+
+    /* close → back to the purchase page */
+    .close {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.78);
+      display: grid;
+      place-items: center;
+      z-index: 5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .close::before, .close::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    .close::after { transform: rotate(-45deg); }
+    .close:active { transform: scale(0.92); }
   </style>
 </head>
 <body>
@@ -63,6 +89,7 @@
   <canvas id="clear" aria-label="흐린 유리 — 문질러서 닦아 보세요"></canvas>
   <img class="cloth" id="cloth" src="cloth.png?v=2" alt="" draggable="false" />
   <p class="hint" id="hint">화면을 문질러 닦아 보세요</p>
+  <a class="close" href="../buy/" aria-label="닫기"></a>
 
   <script>
     // ?src=some-image.jpg puts another picture behind the glass

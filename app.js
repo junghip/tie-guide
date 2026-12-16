@@ -389,7 +389,7 @@ const LOAD_FRAMES = [
 ];
 const LOAD_FRAME_MS = 480; // how long each frame is shown
 const LOAD_LOOPS_MOBILE = 2;      // phones: loop the loading twice…
-const NEXT_PAGE = 'wipe/';        // …then go to the glass-wipe page
+const NEXT_PAGE = 'buy/';         // …then go to the purchase page
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');
@@ -415,7 +415,7 @@ function startLoading() {
   showLoadFrame(0);
   let shown = 1;
   loadTimer = setInterval(() => {
-    // phones: after LOAD_LOOPS_MOBILE full loops, open the glass-wipe page
+    // phones: after LOAD_LOOPS_MOBILE full loops, open the purchase page
     if (mobile.matches && shown >= LOAD_FRAMES.length * LOAD_LOOPS_MOBILE) {
       clearInterval(loadTimer);
       document.body.classList.add('leaving');
