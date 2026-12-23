@@ -388,8 +388,8 @@ const LOAD_FRAMES = [
   ] },
 ];
 const LOAD_FRAME_MS = 480; // how long each frame is shown
-const LOAD_LOOPS_MOBILE = 2;      // phones: loop the loading twice…
-const NEXT_PAGE = 'buy/?v=20261217020537';         // …then go to the purchase page
+const LOAD_LOOPS = 2;             // loop the loading twice…
+const NEXT_PAGE = 'buy/?v=20261223142109';         // …then go to the purchase page
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');
@@ -415,8 +415,8 @@ function startLoading() {
   showLoadFrame(0);
   let shown = 1;
   loadTimer = setInterval(() => {
-    // phones: after LOAD_LOOPS_MOBILE full loops, open the purchase page
-    if (mobile.matches && shown >= LOAD_FRAMES.length * LOAD_LOOPS_MOBILE) {
+    // after LOAD_LOOPS full loops, open the purchase page
+    if (shown >= LOAD_FRAMES.length * LOAD_LOOPS) {
       clearInterval(loadTimer);
       document.body.classList.add('leaving');
       setTimeout(() => location.assign(NEXT_PAGE), 260);
@@ -612,3 +612,12 @@ addEventListener('keydown', (e) => {
 });
 
 requestAnimationFrame(autoTick);
+
+// Back button: Safari can restore this page frozen as it was left (faded out,
+// loading finished). Start over from step 1 instead of showing a blank screen.
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  document.body.classList.remove('leaving');
+  stopLoading();
+  track.scrollLeft = 0;
+});
