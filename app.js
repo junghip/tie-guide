@@ -389,7 +389,7 @@ const LOAD_FRAMES = [
 ];
 const LOAD_FRAME_MS = 480; // how long each frame is shown
 const LOAD_LOOPS = 2;             // loop the loading twice…
-const NEXT_PAGE = 'buy/?v=20261223142109';         // …then go to the purchase page
+const NEXT_PAGE = 'buy/?v=20261230193556';         // …then go to the purchase page
 
 const loadArtEl = document.getElementById('loadArt');
 const loadTextEl = document.getElementById('loadText');

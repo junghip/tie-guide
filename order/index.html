@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>주문하기 (체험용)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Clickable version of Figma "구매 와이어프레임" (1235:2). Wireframe look on purpose. */
+    :root { --ink: #111; --mid: #6b6b6b; --line: #cfcfcf; --fill: #f0f0f0; --bad: #b3261e; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #e6e6e6; font: 400 15px/1.5 'Gothic A1', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; word-break: keep-all; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid #54a3c4; outline-offset: 2px; }
+    .app { display: flex; flex-direction: column; max-width: 402px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; background: #fff; }
+    .demo { padding: 8px 20px calc(8px); background: #bcce1e; font-size: 13px; font-weight: 500; text-align: center; }
+    .bar { display: flex; align-items: center; min-height: 56px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+    .bar h1 { font-size: 17px; }
+    .bar button { width: 44px; height: 44px; margin-left: -14px; border: 0; background: none; font-size: 26px; line-height: 1; }
+    .body { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+    .foot { display: grid; gap: 10px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); }
+    h2 { font-size: 17px; } h3 { font-size: 22px; line-height: 1.35; }
+    .sub { font-size: 13px; color: var(--mid); }
+    hr { border: 0; border-top: 1px solid var(--line); }
+    .btn { width: 100%; min-height: 52px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-size: 16px; font-weight: 700; }
+    .btn.alt { background: #fff; color: var(--ink); }
+    .btn.small { width: auto; min-height: 46px; padding: 0 16px; flex: none; font-size: 14px; }
+    .item { display: flex; gap: 12px; align-items: center; }
+    .item img { width: 64px; height: 64px; object-fit: cover; }
+    .item b { display: block; }
+    .field { display: grid; gap: 4px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--mid); }
+    /* 16px keeps iOS from zooming in on focus */
+    .field input { width: 100%; height: 46px; padding: 0 12px; border: 1px solid #8a8a8a; border-radius: 0; background: #fff; font-size: 16px; }
+    .field input::placeholder { color: #767676; }
+    .field input[aria-invalid="true"] { border-color: var(--bad); }
+    .err { font-size: 13px; color: var(--bad); } .err:empty { display: none; }
+    .zip { display: flex; gap: 8px; } .zip input { min-width: 0; }
+    .row { display: flex; justify-content: space-between; gap: 16px; } .row span:first-child { color: var(--mid); flex: none; }
+    .row span:last-child { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+    .row.sum, .row.sum span:first-child { color: var(--ink); font-size: 17px; font-weight: 700; } .row.sum span:last-child { font-weight: 700; }
+    .card { display: grid; gap: 8px; padding: 16px; background: var(--fill); overflow-wrap: anywhere; }
+    .card.out { background: #fff; border: 1px solid var(--line); }
+    .pick { display: flex; align-items: center; gap: 10px; min-height: 32px; } .pick input { flex: none; width: 20px; height: 20px; accent-color: var(--ink); }
+    .picks { display: grid; gap: 6px; border: 0; }
+    .hero { display: grid; justify-items: center; gap: 10px; padding: 12px 0; text-align: center; } .hero img { height: 170px; }
+    .mid { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; }
+    .pg { flex: 1; display: grid; place-content: center; gap: 8px; min-height: 300px; padding: 20px; background: var(--fill); border: 1px solid var(--line); text-align: center; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; font-size: 12px; color: var(--mid); }
+    .steps li { border-top: 6px solid #d9d9d9; padding-top: 6px; } .steps li.on { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+    .tie { position: relative; width: 120px; height: 280px; } .tie > div { position: absolute; left: -141px; top: -275px; visibility: hidden; } .tie > .on { visibility: visible; }
+    .tie .l { position: absolute; display: grid; place-items: center; } .tie .l > div { position: relative; flex: none; } .tie .l > div > div { position: absolute; } .tie img { display: block; width: 100%; height: 100%; max-width: none; }
+    dialog { width: 100%; max-width: 402px; margin: auto auto 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; color: inherit; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.45); } dialog > * + * { margin-top: 16px; } dialog .btn + .btn { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <p class="demo">체험용 화면이에요. 실제로 결제되거나 배송되지 않아요.</p>
+    <div id="view" style="display:contents"></div>
+  </div>
+
+  <dialog id="cancel" aria-labelledby="cancelTitle">
+    <h2 id="cancelTitle">주문을 취소할까요?</h2>
+    <p class="sub">취소하면 되돌릴 수 없어요. 환불은 결제한 수단으로 진행돼요.</p>
+    <fieldset class="picks" aria-label="취소 이유">
+      <label class="pick"><input type="radio" name="why" checked />마음이 바뀌었어요</label>
+      <label class="pick"><input type="radio" name="why" />정보를 잘못 입력했어요</label>
+      <label class="pick"><input type="radio" name="why" />기타</label>
+    </fieldset>
+    <hr />
+    <p class="row sum"><span>환불 예정 금액</span><span id="refund"></span></p>
+    <button class="btn" id="cancelYes" type="button">주문 취소하기</button>
+    <button class="btn alt" id="cancelNo" type="button">돌아가기</button>
+  </dialog>
+
+  <script>
+    const BUY_PAGE = '../buy/?v=20261230193556';
+    const PRICE = 6000, SHIPPING = 3000;
+    const $ = (s, r = document) => r.querySelector(s);
+    const view = $('#view');
+    const won = (n) => n.toLocaleString('ko-KR') + '원';
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Nothing leaves the phone: the form lives in memory, the finished demo order in
+    // this tab's sessionStorage (so 주문 조회 can find it) and is gone with the tab.
+    const form = { name: '', phone: '', email: '', addr: '', detail: '', memo: '', pay: '카드' };
+    let qty = Math.max(1, Math.min(10, parseInt(new URLSearchParams(location.search).get('q'), 10) || 1));
+    let order = null;
+    try { order = JSON.parse(sessionStorage.getItem('demoOrder')); } catch (e) {}
+    const saveOrder = () => { try { sessionStorage.setItem('demoOrder', JSON.stringify(order)); } catch (e) {} };
+    const total = (q) => PRICE * q + SHIPPING;
+
+    // ---------- pieces ----------
+    const bar = (title, back) => `<header class="bar">${back ? `<button type="button" data-go="${back}" aria-label="뒤로">‹</button>` : ''}<h1 tabindex="-1">${title}</h1></header>`;
+    const item = (q) => `<div class="item"><img src="../buy/photo.jpg" alt="" /><div><b>안경닦이 - Glasses Cleaner</b><span class="sub">수량 ${q}개 · ${won(PRICE * q)}</span></div></div>`;
+    const row = (a, b, sum) => `<p class="row${sum ? ' sum' : ''}"><span>${a}</span><span>${esc(b)}</span></p>`;
+    const money = (q) => row('상품 금액', won(PRICE * q)) + row('배송비', won(SHIPPING)) + row('총 결제 금액', won(total(q)), true);
+    const field = (id, label, hint, attrs = '') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" placeholder="${hint}" value="${esc(form[id])}" aria-describedby="${id}Err" ${attrs} /><p class="err" id="${id}Err"></p></div>`;
+    const address = (o) => `${esc(o.name)} · ${esc(o.phone)}<br />${esc(o.addr)} ${esc(o.detail)}`;
+    const btn = (t, go, alt) => `<button class="btn${alt ? ' alt' : ''}" type="button" data-go="${go}">${t}</button>`;
+
+    // ---------- screens (names follow the wireframe numbers) ----------
+    const screens = {
+      info: () => bar('주문하기 (1/2)', 'buy') + `<form class="body" id="infoForm" novalidate>${item(qty)}<hr /><h2>주문자</h2>
+        ${field('name', '이름', '이름 입력', 'autocomplete="name"')}
+        ${field('phone', '연락처', '숫자만 입력', 'inputmode="tel" autocomplete="tel"')}
+        ${field('email', '이메일', 'example@email.com', 'type="email" inputmode="email" autocomplete="email"')}
+        <p class="sub">실제 서비스에서는 이 주소로 결제 내역을 보내요. 체험판은 보내지 않으니 아무 정보나 넣어도 돼요.</p><hr /><h2>배송지</h2>
+        <div class="field"><label for="addr">주소</label><div class="zip"><input id="addr" placeholder="우편번호·주소" value="${esc(form.addr)}" aria-describedby="addrErr" /><button class="btn alt small" id="findAddr" type="button">주소 찾기</button></div><p class="err" id="addrErr"></p></div>
+        ${field('detail', '상세 주소', '동·호수 입력')}
+        ${field('memo', '배송 메모 (선택)', '예: 문 앞에 놓아주세요')}</form>
+        <div class="foot"><button class="btn" form="infoForm">다음</button></div>`,
+
+      pay: () => bar('주문하기 (2/2)', 'info') + `<div class="body"><h2>배송 정보 확인</h2><div class="card"><p>${address(form)}</p><p class="sub">${esc(form.email)}</p></div><hr />
+        <h2>결제 수단</h2><fieldset class="picks" aria-label="결제 수단">${['카드', '간편결제', '계좌이체'].map((m) => `<label class="pick"><input type="radio" name="pay" value="${m}" ${form.pay === m ? 'checked' : ''} />${m}</label>`).join('')}</fieldset><hr />
+        <h2>결제 금액</h2>${money(qty)}<hr />
+        <div class="picks"><label class="pick"><input type="checkbox" id="all" /><b>전체 동의</b></label>
+        ${['주문 내용 확인 및 결제 동의', '개인정보 수집·이용 동의', '개인정보 제3자 제공 동의'].map((t) => `<label class="pick"><input type="checkbox" class="agree" />[필수] ${t}</label>`).join('')}</div><p class="err" id="agreeErr" role="alert"></p></div>
+        <div class="foot"><button class="btn" id="payNow" type="button">${won(total(qty))} 결제하기</button></div>`,
+
+      pg: () => bar('결제창 (외부 화면)', 'fail') + `<div class="body"><div class="pg"><h2>PG사가 제공하는 화면</h2><p class="sub">실제로는 카드사 선택과 인증이 여기서 진행돼요.<br />체험판에서는 결과를 골라 주세요.</p></div></div>
+        <div class="foot">${btn('결제 성공으로 진행', 'wait')}${btn('결제 실패로 진행', 'fail', true)}</div>`,
+
+      wait: () => `<div class="mid" role="status"><div class="tie" id="tie" aria-hidden="true"></div><h1 tabindex="-1" style="font-size:19px">결제를 확인하고 있어요</h1><p class="sub">창을 닫지 말고 잠시만 기다려 주세요.</p></div>`,
+
+      done: () => bar('주문 완료') + `<div class="body"><div class="hero"><img src="../buy/man-wow.png" alt="" /><h3>주문이 완료됐어요!</h3><p class="sub">실제 서비스에서는 입력한 이메일로 결제 내역을 보내요.</p></div>
+        <div class="card">${row('주문번호', order.no)}${row('상품', `안경닦이 ${order.qty}개`)}${row('결제 수단', order.pay)}${money(order.qty)}</div><h2>배송지</h2><p>${address(order)}</p></div>
+        <div class="foot">${btn('받게 될 메일 미리 보기', 'mail')}${btn('주문 상세 보기', 'detail', true)}${btn('처음으로', 'buy', true)}</div>`,
+
+      fail: () => bar('결제 실패') + `<div class="body"><div class="hero"><img src="../buy/man.png" alt="" /><h3>결제가 완료되지 않았어요</h3><p>돈은 빠져나가지 않았어요.<br />입력한 주문 정보는 그대로 남아 있어요.</p></div><div class="card">${row('사유', 'PG사가 알려준 사유')}</div></div>
+        <div class="foot">${btn('다시 결제하기', 'pay')}${btn('처음으로', 'buy', true)}</div>`,
+
+      mail: () => bar('메일 미리 보기', 'done') + `<div class="body"><h3>[상호명] 주문이 완료됐어요</h3><p class="sub">받는 사람: ${esc(order.email)}</p><hr /><p>주문해 주셔서 감사해요. 아래 내용을 확인해 주세요.</p>
+        <div class="card out">${row('주문번호', order.no)}${row('결제 일시', order.at)}${row('상품', `안경닦이 ${order.qty}개`)}${row('결제 수단', order.pay)}${money(order.qty)}</div><h2>배송지</h2><p>${address(order)}</p>${btn('내 주문 보기', 'detail')}<p class="sub">문의: 판매자 연락처<br />상호 · 대표자 · 사업자등록번호</p></div>`,
+
+      detail: () => bar('주문 상세', 'done') + `<div class="body"><p class="sub">주문번호 ${order.no}</p>
+        ${order.canceled ? `<div class="card"><b>취소된 주문이에요</b><p class="sub">${won(total(order.qty))}을 결제한 수단(${esc(order.pay)})으로 환불해요.</p></div>` : `<ol class="steps">${['결제 완료', '배송 준비', '배송 중', '배송 완료'].map((t, i) => `<li${i ? '' : ' class="on" aria-current="step"'}>${t}</li>`).join('')}</ol>${row('송장번호', '배송 시작 후 표시')}`}
+        <hr />${item(order.qty)}<hr /><h2>배송지</h2><p>${address(order)}${order.memo ? `<br /><span class="sub">${esc(order.memo)}</span>` : ''}</p><hr /><h2>결제 정보</h2>${money(order.qty)}</div>
+        <div class="foot">${order.canceled ? '' : '<p class="sub" style="text-align:center">배송 준비 전까지만 직접 취소할 수 있어요.</p><button class="btn alt" id="askCancel" type="button">주문 취소하기</button>'}${btn('처음으로', 'buy', true)}</div>`,
+
+      lookup: () => bar('주문 조회', 'buy') + `<form class="body" id="lookForm" novalidate><h3>주문번호와 연락처를 입력해 주세요</h3><p class="sub">로그인 없이 조회할 수 있어요. 체험판에서는 방금 이 창에서 만든 주문만 찾을 수 있어요.</p>
+        <div class="field"><label for="no">주문번호</label><input id="no" placeholder="0000-0000" inputmode="numeric" /></div><div class="field"><label for="tel">연락처</label><input id="tel" placeholder="주문할 때 쓴 번호" inputmode="tel" /></div>
+        <div class="card" id="none" role="alert" hidden><b>일치하는 주문이 없어요</b><p class="sub">번호를 다시 확인하거나 판매자에게 문의해 주세요.</p></div></form><div class="foot"><button class="btn" form="lookForm">조회하기</button></div>`,
+    };
+
+    // ---------- moving between screens ----------
+    const digits = (s) => s.replace(/\D/g, '');
+    const infoReady = () => form.name && form.phone && form.email && form.addr;
+    let paying = false, timers = [];
+    function go(name, replace) {
+      if (name === 'buy') { location.assign(BUY_PAGE); return; }
+      if (replace) { history.replaceState(null, '', '#' + name); show(); } else location.hash = name;
+    }
+    function show() {
+      timers.forEach(clearInterval); timers = [];
+      if ($('#cancel').open) $('#cancel').close();
+      let name = location.hash.slice(1);
+      if (!screens[name]) name = 'info';
+      // opened out of order (reload, Back) → nearest screen that makes sense
+      if (name === 'wait' && !paying) name = order ? 'done' : 'info';
+      if (['done', 'mail', 'detail'].includes(name) && !order) name = 'lookup';
+      if (['pay', 'pg', 'fail'].includes(name) && !infoReady()) name = 'info';
+      if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+      view.innerHTML = screens[name]();
+      scrollTo(0, 0);
+      if (setup[name]) setup[name]();
+      const h = $('h1', view); if (h) h.focus({ preventScroll: true });
+    }
+    view.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'wait') paying = true; go(b.dataset.go, location.hash === '#pg'); });
+    addEventListener('hashchange', show);
+
+    // ---------- what each screen does ----------
+    const setup = {
+      info() {
+        const f = $('#infoForm');
+        f.addEventListener('input', (e) => { form[e.target.id] = e.target.value; e.target.removeAttribute('aria-invalid'); $('#' + e.target.id + 'Err').textContent = ''; });
+        $('#findAddr').addEventListener('click', () => { $('#addr').value = form.addr = '(00000) 예시시 예시구 예시로 1'; $('#addr').removeAttribute('aria-invalid'); $('#addrErr').textContent = ''; $('#detail').focus(); });
+        f.addEventListener('submit', (e) => {
+          e.preventDefault();
+          for (const k of ['name', 'phone', 'email', 'addr', 'detail', 'memo']) form[k] = $('#' + k).value.trim();
+          const bad = {
+            name: !form.name && '이름을 입력해 주세요.',
+            phone: !/^0\d{8,10}$/.test(digits(form.phone)) && '연락처를 숫자 9~11자리로 입력해 주세요.',
+            email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) && '이메일 주소를 다시 확인해 주세요.',
+            addr: !form.addr && '배송받을 주소를 입력해 주세요.',
+          };
+          let first = null;
+          for (const k in bad) { $('#' + k + 'Err').textContent = bad[k] || ''; if (bad[k]) { $('#' + k).setAttribute('aria-invalid', 'true'); first = first || $('#' + k); } }
+          if (first) first.focus(); else go('pay');
+        });
+      },
+      pay() {
+        const agrees = [...document.querySelectorAll('.agree')], all = $('#all');
+        all.addEventListener('change', () => { agrees.forEach((a) => (a.checked = all.checked)); $('#agreeErr').textContent = ''; });
+        agrees.forEach((a) => a.addEventListener('change', () => { all.checked = agrees.every((x) => x.checked); $('#agreeErr').textContent = ''; }));
+        document.querySelectorAll('[name=pay]').forEach((r) => r.addEventListener('change', () => (form.pay = r.value)));
+        $('#payNow').addEventListener('click', () => { if (agrees.every((a) => a.checked)) go('pg'); else $('#agreeErr').textContent = '필수 항목에 모두 동의해 주세요.'; });
+      },
+      wait() {
+        const frames = tieFrames($('#tie')); let k = 0; frames[0].className = 'on';
+        timers.push(setInterval(() => { frames[k].className = ''; k = (k + 1) % frames.length; frames[k].className = 'on'; }, 480));
+        timers.push(setTimeout(() => {
+          const d = new Date(), z = (n, l = 2) => String(n).padStart(l, '0');
+          order = { ...form, qty, no: `${z(d.getMonth() + 1)}${z(d.getDate())}-${z(Math.floor(Math.random() * 10000), 4)}`, at: `${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}` };
+          saveOrder(); paying = false; go('done', true);
+        }, 480 * 6));
+      },
+      detail() { const b = $('#askCancel'); if (b) b.addEventListener('click', () => { $('#refund').textContent = won(total(order.qty)); $('#cancel').showModal(); }); },
+      lookup() {
+        $('#lookForm').addEventListener('submit', (e) => { e.preventDefault(); const ok = order && digits($('#no').value) === digits(order.no) && digits($('#tel').value) === digits(order.phone); $('#none').hidden = ok; if (ok) go('detail'); });
+      },
+    };
+    $('#cancelNo').addEventListener('click', () => $('#cancel').close());
+    $('#cancelYes').addEventListener('click', () => { order.canceled = true; saveOrder(); show(); });
+
+    // ---------- rolling tie (same frames as LOAD_FRAMES in ../app.js) ----------
+    const KNOT = ['6541340f778b5a89.svg', 176, 283, 47.146, 38.888, '-6.43% -5.36% -6.72% -5.35%'];
+    const LOAD_FRAMES = [
+      { textY: 560.67, art: [ // 로딩1 (1133:8631)
+        ['e6a46b4eb24b63dd.png', 170, 318, 61.86, 227.172, '-1.1% -4.12% -1.1% -4.14%'],
+        KNOT,
+      ] },
+      { textY: 528.88, art: [ // 로딩2 (1165:316)
+        ['8ef6fbb548b2767f.png', 162, 318, 78.738, 195.382, '-1.28% -3.17% -1.28% -3.18%'],
+        ['95ca77b90eeffacd.svg', 217.474, 463.953, 16.022, 34.061, '-5.36% -14.33% -6.01% -14.33%', 3.6, 0, 13.96, 33.249],
+        ['70ab6921cc1e9a6b.svg', 223, 478.166, 4.685, 10.504, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.048, 10.27],
+        KNOT,
+      ] },
+      { textY: 478.88, art: [ // 로딩3 (1175:352)
+        ['efc9aa055241c173.png', 165, 318, 75.911, 144.875, '-1.73% -3.28% -1.73% -3.29%'],
+        ['95ca77b90eeffacd.svg', 217.474, 413.953, 16.022, 34.061, '-5.36% -14.33% -6.01% -14.33%', 3.6, 0, 13.96, 33.249],
+        ['70ab6921cc1e9a6b.svg', 223, 428.166, 4.685, 10.504, '-12.43% -33.34% -13.14% -33.33%', 3.6, 0, 4.048, 10.27],
+        KNOT,
+      ] },
+      { textY: 433.94, art: [ // 로딩4 (1165:326)
+        ['59df558dd07bea7b.png', 174, 318, 68.264, 101.938, '-2.45% -3.65% -2.45% -3.66%'],
+        ['8988aec4b2cbc3b7.svg', 216, 360.96, 20.103, 42.74, '-4.59% -12.25% -5.14% -12.25%', 3.6, 0, 17.515, 41.717],
+        ['34253f3f71eabcbe.svg', 222.76, 376.12, 6.787, 15.22, '-12.71% -34.12% -13.44% -34.11%', 3.6, 0, 5.864, 14.877],
+        KNOT,
+      ] },
+    ];
+    function tieFrames(box) {
+      return LOAD_FRAMES.map(({ art }) => {
+        const f = box.appendChild(document.createElement('div'));
+        f.innerHTML = art.map(([file, x, y, w, h, inset, rot = 0, , iw = w, ih = h]) => `<div class="l" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div style="width:${iw}px;height:${ih}px;rotate:${rot}deg"><div style="inset:${inset}"><img src="../assets/${file}" alt="" /></div></div></div>`).join('');
+        return f;
+      });
+    }
+
+    show();
+  </script>
+</body>
+</html>

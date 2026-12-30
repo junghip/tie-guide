@@ -7,7 +7,7 @@
   <title>안경닦이 – Glasses Cleaner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     /* Figma: for 케타 › 구매 (1200:107), 402×874 */
     :root { --lime: #bcce1e; --sky: #54a3c4; --plum: #4a203d; }
@@ -69,22 +69,35 @@
     a.man-link { position: absolute; left: -33px; top: 644px; width: 234px; height: 216px; }
     a.man-link img { position: static; display: block; width: 100%; height: 100%; object-fit: cover; }
 
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(24px + env(safe-area-inset-bottom));
-      transform: translate(-50%, 20px);
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.82);
-      color: #fff;
-      font-size: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      white-space: nowrap;
+    .lookup { margin: 0 auto; padding: 14px 0 calc(18px + env(safe-area-inset-bottom)); background: #fff; text-align: center; }
+    .lookup a { display: inline-block; padding: 12px 16px; font-size: 13px; color: #6b6b6b; }
+
+    /* quantity sheet (wireframe 1. 수량 선택) */
+    dialog.sheet {
+      width: 100%;
+      max-width: 402px;
+      margin: auto auto 0;
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+      border: 0;
+      border-radius: 16px 16px 0 0;
+      color: #111;
     }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
+    dialog.sheet[open] { animation: rise 0.22s ease-out; }
+    @keyframes rise { from { transform: translateY(100%); } }
+    @media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
+    .item { display: flex; gap: 12px; align-items: center; padding-right: 40px; }
+    .item img { width: 64px; height: 64px; object-fit: cover; }
+    .item b { display: block; font-size: 15px; }
+    .item span, .ship { font-size: 13px; color: #6b6b6b; }
+    .line { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-size: 15px; }
+    .line.total { font-size: 17px; font-weight: 700; }
+    .ship { margin-top: 6px; }
+    .qty { display: flex; }
+    .qty > * { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #cfcfcf; margin-left: -1px; background: #fff; font: inherit; font-size: 18px; color: #111; }
+    .qty button:disabled { color: #c4c4c4; }
+    .go { display: block; width: 100%; height: 52px; margin-top: 18px; border: 0; background: #111; color: #fff; font: inherit; font-size: 16px; font-weight: 700; }
+    .x { position: absolute; top: 12px; right: 10px; width: 44px; height: 44px; border: 0; background: none; font-size: 24px; color: #111; }
 
     /* after the glass has been wiped — Figma 구매 (1202:324): thumbs-up man,
        "Wow~ 효과 좋은데?", bottom block 21px higher, copy 5px higher */
@@ -106,12 +119,23 @@
       <p class="copy">나를 옥죄어오는 넥타이? 똑바로 맬 필요 없어<br />내 멋대로 매자!</p>
 
       <!-- the man and his question both open the glass-wiping demo -->
-      <a class="tap man-link" href="../wipe/?v=20261223142109" aria-label="효과 확인하기"><img id="man" src="man.png" alt="" /></a>
-      <a class="tap ask" href="../wipe/?v=20261223142109"><img src="bubble.svg" alt="" /><span id="askText">이거 진짜 효과 있어?</span></a>
+      <a class="tap man-link" href="../wipe/?v=20261230193556" aria-label="효과 확인하기"><img id="man" src="man.png" alt="" /></a>
+      <a class="tap ask" href="../wipe/?v=20261230193556"><img src="bubble.svg" alt="" /><span id="askText">이거 진짜 효과 있어?</span></a>
       <button class="tap buy" id="buy" type="button"><img src="button.svg" alt="" /><span>구매하기</span></button>
     </main>
   </div>
-  <p class="toast" id="toast">결제는 곧 열려요</p>
+  <p class="lookup" id="lookup"><a href="../order/?v=20261230193556#lookup">주문 조회</a></p>
+
+  <dialog class="sheet" id="sheet" aria-label="수량 선택">
+    <button class="x" id="closeSheet" type="button" aria-label="닫기">×</button>
+    <div class="item"><img src="photo.jpg" alt="" /><div><b>안경닦이 - Glasses Cleaner</b><span>6,000원</span></div></div>
+    <div class="line"><span>수량</span>
+      <div class="qty"><button id="minus" type="button" aria-label="하나 빼기">−</button><output id="qty" aria-live="polite">1</output><button id="plus" type="button" aria-label="하나 더하기">+</button></div>
+    </div>
+    <div class="line total"><span>상품 금액</span><span id="sum">6,000원</span></div>
+    <p class="ship">배송비 3,000원 별도 (여러 개를 사도 한 번만)</p>
+    <button class="go" id="order" type="button">주문하기</button>
+  </dialog>
 
   <script>
     // fit the 402-wide frame to the screen width (phones) / the window height (desktop)
@@ -122,6 +146,7 @@
       frame.style.transform = `scale(${s})`;
       wrap.style.width = 402 * s + 'px';
       wrap.style.height = 874 * s + 'px';
+      document.getElementById('lookup').style.width = 402 * s + 'px';
     }
     addEventListener('resize', fit);
     fit();
@@ -135,12 +160,26 @@
       document.getElementById('askText').textContent = 'Wow~ 효과 좋은데?';
     }
 
-    // payment isn't hooked up yet
-    const toast = document.getElementById('toast');
-    document.getElementById('buy').addEventListener('click', () => {
-      toast.classList.add('show');
-      clearTimeout(toast.t);
-      toast.t = setTimeout(() => toast.classList.remove('show'), 1600);
+    // 구매하기 → quantity sheet → order flow
+    const ORDER_PAGE = '../order/?v=20261230193556';
+    const sheet = document.getElementById('sheet'), $ = (id) => document.getElementById(id);
+    let n = 1;
+    function setQty(v) {
+      n = Math.max(1, Math.min(10, v));
+      $('qty').textContent = n;
+      $('sum').textContent = (6000 * n).toLocaleString('ko-KR') + '원';
+      $('minus').disabled = n === 1;
+      $('plus').disabled = n === 10;
+    }
+    setQty(1);
+    $('buy').addEventListener('click', () => sheet.showModal());
+    $('closeSheet').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) sheet.close(); });
+    $('minus').addEventListener('click', () => setQty(n - 1));
+    $('plus').addEventListener('click', () => setQty(n + 1));
+    $('order').addEventListener('click', () => {
+      sheet.close();
+      location.assign(ORDER_PAGE + (ORDER_PAGE.includes('?') ? '&' : '?') + 'q=' + n + '#info');
     });
   </script>
 </body>
